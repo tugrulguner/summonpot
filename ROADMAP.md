@@ -297,7 +297,9 @@ Version 0.15.0 implements framework-owned producer-choice progression, a narrow 
 
 The repeated-call slice covers one required typed operation with a Pydantic request, at least one `FromRequest`, direct closed string-valued `Literal` choices, supported request/context sources or immutable defaults, exact full operation-output/endpoint-response annotation identity, and positive finite effective bounds. Summonpot owns the sequential loop, reserves starts before application code, counts validated successes for the minimum, retains per-invocation identity/results and failed or uncertain reservations, and returns the final successful canonical invocation result after legal finish or automatic maximum completion. Any later failure aborts; an earlier success is not a fallback response. Explicit function-tool quotas reject this new shape before work rather than silently weakening limits.
 
-The remaining work in milestone 3 is broader than the admitted single-stage sequential chain:
+Current unreleased source composes one bounded repeated stage with fully resolved required branches. The stage runs to closure in one position in the sequence; downstream readers still use `invocation="final"`. See [example 25](examples/25_repeated_branch_join/README.md). This does not complete milestone 3 or milestone 4.
+
+The remaining work in milestone 3 is broader than the admitted single-stage contracts:
 
 - Broader feedback workflows, repeated consumers, arbitrary receipt-fed rounds and richer inspect/correct/verify graphs remain outside the checkpoint slice.
 - Producer-backed choices from repeated outputs, arbitrary historical invocation references, repeated-result aggregation, and multiple or nested repeated stages.

@@ -811,6 +811,7 @@ The [`examples/`](examples/) directory grows from one endpoint to a multi-file s
 | 22 | [`22_contract_defaults/`](examples/22_contract_defaults/) | Callable defaults and contract metadata (included from version 0.15.0) |
 | 23 | [`23_choice_branch_join/`](examples/23_choice_branch_join/) | One bounded choice in independent branches (included from version 0.16.0) |
 | 24 | [`24_multiple_choice_branch_join/`](examples/24_multiple_choice_branch_join/) | Independent shipping and packaging choices (included from version 0.16.0) |
+| 25 | [`25_repeated_branch_join/`](examples/25_repeated_branch_join/) | Quote and bounded inspection on independent branches (unreleased) |
 
 The [examples guide](examples/README.md) explains capability progression and release boundaries.
 
