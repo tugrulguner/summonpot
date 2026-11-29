@@ -1,0 +1,1 @@
+Support one bounded repeated stage in required branch/join contracts with fully resolved neighboring operations, reusing the existing declaration and final-invocation binding. Run the stage to closure in stable sequential dependency order before advancing, without imposing artificial ordering edges between independent operations.

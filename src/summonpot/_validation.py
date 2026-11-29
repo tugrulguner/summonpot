@@ -447,8 +447,10 @@ def _repeated_contract_tool_index(tools: Sequence[Any]) -> int | None:
     return 0 if saw_choice and saw_request else None
 
 
-def _repeated_stage_indices(tools: Sequence[Any]) -> tuple[int, ...] | None:
-    """Order one bounded repeated stage with fully resolved prefix and suffix."""
+def _repeated_stage_indices(
+    tools: Sequence[Any], *, allow_branches: bool = True
+) -> tuple[int, ...] | None:
+    """Order a bounded stage in a chain or a resolved single-sink graph."""
     if len(tools) < 2:
         return None
     repeated = []
@@ -544,11 +546,14 @@ def _repeated_stage_indices(tools: Sequence[Any]) -> tuple[int, ...] | None:
             successors[producer].add(index)
     if not (saw_request and saw_choice and saw_final) or prefix_choices > 1:
         return None
+    if sum(not edges for edges in successors) != 1:
+        return None
     remaining = set(range(len(tools)))
     order = []
     while remaining:
         ready = [index for index in sorted(remaining) if not predecessors[index]]
-        if len(ready) != 1:
+        # The legacy prefix-choice composition remains strictly linear.
+        if not ready or (len(ready) > 1 and (not allow_branches or prefix_choices)):
             return None
         current = ready[0]
         remaining.remove(current)

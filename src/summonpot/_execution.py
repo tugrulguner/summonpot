@@ -1122,6 +1122,14 @@ def _compile_endpoint(
             _reject_ambiguous_object_namespaces(TypeAdapter(output).core_schema)
     enforce_index = _enforced_contract_tool_index(source_tools)
     stage_indices = _repeated_stage_indices(source_tools)
+    if (
+        stage_indices is not None
+        and not allow_direct
+        and _repeated_stage_indices(source_tools, allow_branches=False) is None
+    ):
+        raise TypeError(
+            "Branch/join repeated stages require standard endpoint compilation."
+        )
     repeated_index = (
         next(
             index

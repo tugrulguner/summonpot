@@ -222,6 +222,17 @@ CASES = (
         {"units": 2, "goods_cents": 1000, "rush": False, "protective": False},
     ),
     ExampleCase(
+        "25_repeated_branch_join/app.py",
+        "POST",
+        "/quote-inspection",
+        {
+            "units": 3,
+            "unit_price_cents": 1250,
+            "available_units": 4,
+            "maximum_unit_price_cents": 1200,
+        },
+    ),
+    ExampleCase(
         "23_choice_branch_join/app.py",
         "POST",
         "/quotes/shipping-choice",
@@ -592,6 +603,7 @@ def _verify_case(
         "14_bounded_audit/app.py",
         "15_repeated_stage/app.py",
         "16_stage_chain/app.py",
+        "25_repeated_branch_join/app.py",
     }:
         served_source = _bounded_audit_smoke_wrapper(source, workdir)
     elif case.source == "05_bounded_runtime.py" or (
@@ -712,6 +724,12 @@ def _verify_case(
             assert rejected == 422
             assert json.loads(rejected_body) == {
                 "detail": "Request data did not satisfy a receiving operation contract."
+            }
+        if case.source == "25_repeated_branch_join/app.py":
+            assert response_body == {
+                "subtotal_cents": 3750,
+                "last_check": "prices",
+                "last_check_passed": False,
             }
         if case.source == "24_multiple_choice_branch_join/app.py":
             assert response_body == {
