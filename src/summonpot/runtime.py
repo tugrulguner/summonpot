@@ -1015,62 +1015,64 @@ class Runtime:
         limits = self.usage_limits or UsageLimits()
         _check_runtime_deadline()
         decision_model: ModelSpec | None = None
+
+        async def invoke_once(current_tool: _CompiledTool) -> None:
+            nonlocal decision_model
+            supplied: dict[str, Any] = {}
+            bindings = _choice_bindings(current_tool)
+            if bindings:
+                async with run.lock:
+                    _ensure_choice_sets(current_tool, run, plan.tools)
+                    domains = tuple(
+                        (
+                            binding,
+                            run.choice_sets[(current_tool.identity, binding.argument)],
+                        )
+                        for binding in bindings
+                    )
+                _check_runtime_deadline()
+                if any(not choices for _, choices in domains):
+                    raise _ChoiceUnavailableError(
+                        "Declared candidate domain is unavailable."
+                    )
+                supplied.update(
+                    {
+                        binding.argument: choices[0][0]
+                        for binding, choices in domains
+                        if len(choices) == 1
+                    }
+                )
+                ambiguous = tuple(
+                    (binding, choices)
+                    for binding, choices in domains
+                    if len(choices) > 1
+                )
+                if ambiguous:
+                    if decision_model is None:
+                        decision_model = self.model_for(endpoint)
+                    selection = await self._select_choices(
+                        plan,
+                        current_tool,
+                        ambiguous,
+                        request,
+                        decision_model,
+                        usage,
+                        limits,
+                    )
+                    supplied.update(selection)
+            await _invoke_bound_operation(
+                current_tool,
+                run,
+                supplied,
+                redact_application_error=_http_error_boundary.get(),
+            )
+            _check_runtime_deadline()
+
         if plan.repeated_order is not None:
             for identity in plan.repeated_order:
                 if identity == tool.identity:
                     break
-                prefix_tool = plan.tools[identity]
-                supplied: dict[str, Any] = {}
-                bindings = _choice_bindings(prefix_tool)
-                if bindings:
-                    async with run.lock:
-                        _ensure_choice_sets(prefix_tool, run, plan.tools)
-                        domains = tuple(
-                            (
-                                binding,
-                                run.choice_sets[
-                                    (prefix_tool.identity, binding.argument)
-                                ],
-                            )
-                            for binding in bindings
-                        )
-                    _check_runtime_deadline()
-                    if any(not choices for _, choices in domains):
-                        raise _ChoiceUnavailableError(
-                            "Declared candidate domain is unavailable."
-                        )
-                    supplied.update(
-                        {
-                            binding.argument: choices[0][0]
-                            for binding, choices in domains
-                            if len(choices) == 1
-                        }
-                    )
-                    ambiguous = tuple(
-                        (binding, choices)
-                        for binding, choices in domains
-                        if len(choices) > 1
-                    )
-                    if ambiguous:
-                        if decision_model is None:
-                            decision_model = self.model_for(endpoint)
-                        selection = await self._select_choices(
-                            plan,
-                            prefix_tool,
-                            ambiguous,
-                            request,
-                            decision_model,
-                            usage,
-                            limits,
-                        )
-                        supplied.update(selection)
-                await _invoke_bound_operation(
-                    prefix_tool,
-                    run,
-                    supplied,
-                    redact_application_error=_http_error_boundary.get(),
-                )
-                _check_runtime_deadline()
+                await invoke_once(plan.tools[identity])
         if decision_model is None:
             decision_model = self.model_for(endpoint)
         model = decision_model
@@ -1115,13 +1117,7 @@ class Runtime:
             assert plan.repeated_order is not None
             suffix = plan.repeated_order[plan.repeated_order.index(tool.identity) + 1 :]
             for identity in suffix:
-                await _invoke_bound_operation(
-                    plan.tools[identity],
-                    run,
-                    {},
-                    redact_application_error=_http_error_boundary.get(),
-                )
-                _check_runtime_deadline()
+                await invoke_once(plan.tools[identity])
             output = run.states[plan.repeated_terminal].result
         else:
             output = state.invocations[-1].result

@@ -448,7 +448,10 @@ def _repeated_contract_tool_index(tools: Sequence[Any]) -> int | None:
 
 
 def _repeated_stage_indices(
-    tools: Sequence[Any], *, allow_branches: bool = True
+    tools: Sequence[Any],
+    *,
+    allow_branches: bool = True,
+    allow_closed_choice: bool = True,
 ) -> tuple[int, ...] | None:
     """Order a bounded stage in a chain or a resolved single-sink graph."""
     if len(tools) < 2:
@@ -482,6 +485,8 @@ def _repeated_stage_indices(
     successors: list[set[int]] = [set() for _ in tools]
     saw_request = saw_choice = saw_final = False
     prefix_choices = 0
+    closed_choices = 0
+    prefix_consumer = None
     for index, tool in enumerate(tools):
         contract = tool.contract
         assert contract is not None and contract.bind is not None
@@ -523,7 +528,22 @@ def _repeated_stage_indices(
                         source.item_type is not None and source.item_type is not item
                     ):
                         return None
-                    prefix_choices += 1
+                    consumes_final = any(
+                        type(binding) is FromResult
+                        and binding.operation is tools[repeated_index].contract
+                        and binding.invocation == "final"
+                        for binding in (source.from_result.bind or {}).values()
+                    )
+                    if consumes_final:
+                        if not allow_closed_choice or any(
+                            type(binding) is AgentChoice
+                            for binding in (source.from_result.bind or {}).values()
+                        ):
+                            return None
+                        closed_choices += 1
+                    else:
+                        prefix_choices += 1
+                        prefix_consumer = index
                     references.append(source.from_result)
                 else:
                     return None
@@ -544,7 +564,10 @@ def _repeated_stage_indices(
                 return None
             predecessors[index].add(producer)
             successors[producer].add(index)
-    if not (saw_request and saw_choice and saw_final) or prefix_choices > 1:
+    if (
+        not (saw_request and saw_choice and saw_final)
+        or prefix_choices + closed_choices > 1
+    ):
         return None
     if sum(not edges for edges in successors) != 1:
         return None
@@ -560,18 +583,8 @@ def _repeated_stage_indices(
         order.append(current)
         for successor in successors[current]:
             predecessors[successor].discard(current)
-    for index, tool in enumerate(tools):
-        has_prefix_choice = any(
-            type(source) is AgentChoice and source.from_result is not None
-            for source in tool.contract.bind.values()
-        )
-        if has_prefix_choice and order.index(index) > order.index(repeated_index):
-            return None
-    if prefix_choices and not any(
-        type(source) is AgentChoice and source.from_result is not None
-        for index, tool in enumerate(tools)
-        if order.index(index) < order.index(repeated_index)
-        for source in tool.contract.bind.values()
+    if prefix_consumer is not None and order.index(prefix_consumer) > order.index(
+        repeated_index
     ):
         return None
     return tuple(order)

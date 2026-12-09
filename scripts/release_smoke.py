@@ -222,6 +222,17 @@ CASES = (
         {"units": 2, "goods_cents": 1000, "rush": False, "protective": False},
     ),
     ExampleCase(
+        "26_closed_stage_choice/app.py",
+        "POST",
+        "/delivery-quote",
+        {
+            "units": 3,
+            "unit_price_cents": 1250,
+            "available_units": 4,
+            "maximum_unit_price_cents": 1300,
+        },
+    ),
+    ExampleCase(
         "25_repeated_branch_join/app.py",
         "POST",
         "/quote-inspection",
@@ -405,10 +416,17 @@ from summonpot.runtime import Runtime
 def choose(messages,info):
     assert not info.function_tools
     assert len(info.output_tools)==1
-    assert set(info.output_tools[0].parameters_json_schema['properties'])=={{'decision','argument_0'}}
     prompts=[p.content for m in messages if isinstance(m,ModelRequest) for p in m.parts if isinstance(p,UserPromptPart) and isinstance(p.content,str)]
-    starts=json.loads(prompts[0])['starts']
-    payload={{'decision':'invoke','argument_0':('stock','prices')[starts]}} if starts<2 else {{'decision':'finish'}}
+    properties=set(info.output_tools[0].parameters_json_schema['properties'])
+    if properties=={{'decision_slot_0'}} and {source.parent.name == "26_closed_stage_choice"!r}:
+        domain=json.loads(prompts[0].splitlines()[-1])['decision_slot_0']
+        options={{entry['value']['service']:entry['token'] for entry in domain['candidates']}}
+        assert set(options)=={{'pickup','courier'}}
+        payload={{'decision_slot_0':options['courier']}}
+    else:
+        assert properties=={{'decision','argument_0'}}
+        starts=json.loads(prompts[0])['starts']
+        payload={{'decision':'invoke','argument_0':('stock','prices')[starts]}} if starts<2 else {{'decision':'finish'}}
     return ModelResponse(parts=[ToolCallPart(info.output_tools[0].name,payload)])
 example.summon._runtime=Runtime(model=FunctionModel(choose))
 summon=example.summon
@@ -604,6 +622,7 @@ def _verify_case(
         "15_repeated_stage/app.py",
         "16_stage_chain/app.py",
         "25_repeated_branch_join/app.py",
+        "26_closed_stage_choice/app.py",
     }:
         served_source = _bounded_audit_smoke_wrapper(source, workdir)
     elif case.source == "05_bounded_runtime.py" or (
@@ -724,6 +743,12 @@ def _verify_case(
             assert rejected == 422
             assert json.loads(rejected_body) == {
                 "detail": "Request data did not satisfy a receiving operation contract."
+            }
+        if case.source == "26_closed_stage_choice/app.py":
+            assert response_body == {
+                "subtotal_cents": 3750,
+                "service": "courier",
+                "total_cents": 4200,
             }
         if case.source == "25_repeated_branch_join/app.py":
             assert response_body == {
