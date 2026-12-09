@@ -377,6 +377,10 @@ A real integer quote calculation keeps the immutable discount default applicatio
 
 [Example 25](25_repeated_branch_join/README.md) joins a fixed price calculation and the final observation from an independent bounded inspection. No ordering edge between those two operations is required.
 
+### 26. Choose an eligible delivery option after inspection (unreleased)
+
+[Example 26](26_closed_stage_choice/README.md) uses a closed stage’s final result to determine eligible delivery choices before calculating the final quote.
+
 ## What is intentionally not shown as shipped
 
 The examples do not claim these planned features exist:

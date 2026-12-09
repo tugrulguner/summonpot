@@ -1125,10 +1125,14 @@ def _compile_endpoint(
     if (
         stage_indices is not None
         and not allow_direct
-        and _repeated_stage_indices(source_tools, allow_branches=False) is None
+        and _repeated_stage_indices(
+            source_tools, allow_branches=False, allow_closed_choice=False
+        )
+        is None
     ):
         raise TypeError(
-            "Branch/join repeated stages require standard endpoint compilation."
+            "Branch/join repeated stages require standard endpoint compilation, "
+            "as do stages with a closed-result choice."
         )
     repeated_index = (
         next(

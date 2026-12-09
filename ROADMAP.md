@@ -302,7 +302,7 @@ Current unreleased source composes one bounded repeated stage with fully resolve
 The remaining work in milestone 3 is broader than the admitted single-stage contracts:
 
 - Broader feedback workflows, repeated consumers, arbitrary receipt-fed rounds and richer inspect/correct/verify graphs remain outside the checkpoint slice.
-- Producer-backed choices from repeated outputs, arbitrary historical invocation references, repeated-result aggregation, and multiple or nested repeated stages.
+- Current unreleased source supports one producer-backed choice from a required operation that explicitly projects the closed stage's final result. Direct selection from repeated outputs, arbitrary historical invocation references, repeated-result aggregation, and multiple or nested repeated stages remain outside this slice.
 - General graphs, cycles, parallel scheduling, durable execution/resumption, rollback, or distributed exactly-once effects.
 
 The new narrow contract addresses only `FromResult(..., invocation="final")` from one

@@ -50,6 +50,7 @@ EXAMPLES = [
     ("23_choice_branch_join/app.py", "/quotes/shipping-choice", "post"),
     ("24_multiple_choice_branch_join/app.py", "/quotes/fulfillment", "post"),
     ("25_repeated_branch_join/app.py", "/quote-inspection", "post"),
+    ("26_closed_stage_choice/app.py", "/delivery-quote", "post"),
 ]
 
 
