@@ -31,6 +31,7 @@ from summonpot._execution import (
     _prepare_request,
     _register_endpoint,
     _registered_plan,
+    _resolve_projection_wrappers,
 )
 from summonpot.contracts import AgentChoice, FromContext, FromRequest
 from summonpot.models import EndpointDef
@@ -96,16 +97,49 @@ def _ensure_choice_sets(
         if producer.outcome != "succeeded":
             raise ModelRetry("A choice producer has not completed successfully.")
         result = producer.result
-        if type(result) is not list or not 1 <= list.__len__(result) <= 128:
-            raise _ChoiceUnavailableError(
-                "Declared candidate domain is empty or exceeds its supported bound."
-            )
         producer_tool = tools[binding.producer_identity]
         projection = producer_tool.output_projection
         definitions = producer_tool.output_definitions
         if projection is None or definitions is None:
             raise _ChoiceUnavailableError(
                 "Declared candidate projection is unavailable."
+            )
+        if binding.source.final_field is not None:
+            closed = producer.closed
+            if closed is None or closed.producer_identity != binding.producer_identity:
+                raise _ChoiceUnavailableError(
+                    "Declared candidate stage has not closed."
+                )
+            snapshot = closed.result
+            schema = _resolve_projection_wrappers(snapshot, projection, definitions)
+            field = (
+                next(
+                    (
+                        f
+                        for f in schema.fields
+                        if f.name == binding.source.final_field and not f.excluded
+                    ),
+                    None,
+                )
+                if schema is not None and schema.kind == "model"
+                else None
+            )
+            if field is None or not isinstance(snapshot, BaseModel):
+                raise _ChoiceUnavailableError(
+                    "Declared candidate field is unavailable."
+                )
+            storage = BaseModel.__dict__["__dict__"].__get__(snapshot, type(snapshot))
+            if type(storage) is not dict or any(
+                type(key) is not str for key in dict.keys(storage)
+            ):
+                raise _ChoiceUnavailableError(
+                    "Declared candidate field is unavailable."
+                )
+            result = dict.get(storage, field.name)
+            projection = field.schema
+        if type(result) is not list or not 1 <= list.__len__(result) <= 128:
+            raise _ChoiceUnavailableError(
+                "Declared candidate domain is empty or exceeds its supported bound."
             )
         evidence = _inert_transport_value(
             result, schema=projection, definitions=definitions

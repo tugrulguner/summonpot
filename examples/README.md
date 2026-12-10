@@ -381,6 +381,10 @@ A real integer quote calculation keeps the immutable discount default applicatio
 
 [Example 26](26_closed_stage_choice/README.md) uses a closed stage’s final result to determine eligible delivery choices before calculating the final quote.
 
+### 27. Select directly from final inspection offers (unreleased)
+
+[Example 27](27_direct_closed_stage_choice/README.md) binds the terminal quote directly to the closing inspection’s eligible options, without a pass-through operation.
+
 ## What is intentionally not shown as shipped
 
 The examples do not claim these planned features exist:

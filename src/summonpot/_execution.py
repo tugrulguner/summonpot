@@ -30,6 +30,7 @@ from summonpot._output_validation import (
 from summonpot._validation import (
     _chain_contract_tool_indices,
     _enforced_contract_tool_index,
+    _has_final_field_choice,
     _producer_choice_graph_tool_indices,
     _repeated_contract_tool_index,
     _repeated_stage_indices,
@@ -1076,7 +1077,12 @@ def _compile_endpoint(
     """Snapshot validated endpoint metadata into an immutable runtime plan."""
     source_tools = tuple(endpoint.tools)
     checkpoint = _checkpoint_plan(source_tools)
+    final_field_choice = _has_final_field_choice(source_tools)
     if checkpoint is not None:
+        if final_field_choice:
+            raise TypeError(
+                "Direct final-field choices are not supported in checkpoints."
+            )
         response = endpoint.output_annotation or endpoint.output_model
         terminal_contract = source_tools[checkpoint.terminal].contract
         assert terminal_contract is not None
@@ -1122,6 +1128,10 @@ def _compile_endpoint(
             _reject_ambiguous_object_namespaces(TypeAdapter(output).core_schema)
     enforce_index = _enforced_contract_tool_index(source_tools)
     stage_indices = _repeated_stage_indices(source_tools)
+    if final_field_choice and stage_indices is None:
+        raise TypeError(
+            "Direct final-field choices require a supported closed repeated stage."
+        )
     if (
         stage_indices is not None
         and not allow_direct

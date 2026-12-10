@@ -816,6 +816,7 @@ The [`examples/`](examples/) directory grows from one endpoint to a multi-file s
 | 24 | [`24_multiple_choice_branch_join/`](examples/24_multiple_choice_branch_join/) | Independent shipping and packaging choices (included from version 0.16.0) |
 | 25 | [`25_repeated_branch_join/`](examples/25_repeated_branch_join/) | Quote and bounded inspection on independent branches (included from version 0.17.0) |
 | 26 | [`26_closed_stage_choice/`](examples/26_closed_stage_choice/) | Choose a delivery offer from a closed inspection stage (included from version 0.17.0) |
+| 27 | [`27_direct_closed_stage_choice/`](examples/27_direct_closed_stage_choice/) | Choose directly from the closing inspection’s eligible offers (unreleased) |
 
 The [examples guide](examples/README.md) explains capability progression and release boundaries.
 
