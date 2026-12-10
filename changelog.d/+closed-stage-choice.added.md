@@ -1,1 +1,0 @@
-Allow one producer-backed choice after a bounded repeat stage. A required operation explicitly projects the stage’s final validated result into eligible candidates; the existing selector binds a singleton locally or selects among opaque tokens under the same request budget and deadline.

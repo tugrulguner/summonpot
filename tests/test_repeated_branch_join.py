@@ -229,16 +229,16 @@ def test_final_audit_preserves_deadline_and_output_error(
     assert events == ["quote", "select", "stock", "select", "packing", "combine"]
 
 
-def test_packaged_guidance_distinguishes_unreleased_stage_graph_from_v016():
+def test_packaged_guidance_names_v017_for_stage_graph():
     path = Path(__file__).parents[1] / "src/summonpot/templates/skills/summonpot.md"
     section = (
         path.read_text()
-        .split("## Unreleased: one bounded repeated stage in branch/join\n", 1)[1]
+        .split("## Version 0.17.0: bounded repetition in required branches\n", 1)[1]
         .split("\n## ", 1)[0]
     )
     assert 'invocation="final"' in section
     assert "run the whole stage to closure before advancing" in section
-    assert "Published v0.16.0 retains the linear restriction" in section
+    assert "Version 0.17.0 admits" in section
 
 
 def test_two_readers_join_the_same_closed_invocation_with_an_independent_helper():

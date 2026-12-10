@@ -70,6 +70,6 @@ def test_capability_guide_preserves_broader_graph_deferral():
         "`FromResult`, `after`, and producer-backed choices work only" not in reference
     )
     assert (
-        "`FromResult` and `after` also work in that fully resolved branch/join slice"
+        "`FromResult` and `after` also work in resolved branch/join contracts"
         in reference
     )

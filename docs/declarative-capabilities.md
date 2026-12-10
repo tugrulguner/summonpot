@@ -159,6 +159,10 @@ previous supported behavior. Prefix effects may precede lazy provider-configurat
 there is no rollback, effect replay, durable cross-request resume, repeated-call support,
 general graph compiler or public selector. Historical release sections are unchanged.
 
+## Version 0.17.0: bounded stages and closed-result choices
+
+One bounded repeat stage can run alongside independent required operations in a sequential branch/join contract. Once the stage closes, a required operation can read its final validated result with `FromResult(..., invocation="final")` and project the eligible candidates for one downstream `AgentChoice(from_result=projection)`. Earlier invocations cannot supply candidates. A singleton requires no extra model call.
+
 ## Version 0.15.0: bounded repeated calls
 
 The minimum is the effective bound after existing marker normalization: `Required(op, calls=AtMost(3))` still requires at least one validated success. Optional/zero-success execution is not admitted.

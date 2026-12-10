@@ -10,6 +10,14 @@ release assembles them here — run `make changelog-draft` to preview them.
 
 <!-- towncrier release notes start -->
 
+## [0.17.0] - 2026-12-09
+
+### Added
+
+- Allow one producer-backed choice after a bounded repeat stage. A required operation explicitly projects the stage’s final validated result into eligible candidates; the existing selector binds a singleton locally or selects among opaque tokens under the same request budget and deadline.
+- Support one bounded repeated stage in required branch/join contracts with fully resolved neighboring operations, reusing the existing declaration and final-invocation binding. Run the stage to closure in stable sequential dependency order before advancing, without imposing artificial ordering edges between independent operations.
+
+
 ## [0.16.0] - 2026-11-28
 
 ### Added

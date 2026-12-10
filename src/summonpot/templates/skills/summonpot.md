@@ -47,13 +47,17 @@ Execution stays sequential in declaration-priority readiness order. All domains 
 Explicit function-tool quota and private `allow_direct=False` reject the non-linear shape before work; existing linear compatibility remains unchanged. Version 0.15.0 branch/join execution remains choice-free. This adds no public graph API, parallelism, optional branches, graph repetition/checkpoints, feedback or durable recovery. Milestones 3 and 4 remain partial. See [example 24](https://github.com/tugrulguner/summonpot/blob/main/examples/24_multiple_choice_branch_join/README.md).
 
 
-## Unreleased: one bounded repeated stage in branch/join
+<span id="unreleased-one-bounded-repeated-stage-in-branchjoin"></span>
 
-Current source admits a single bounded required repeated stage among fully resolved required `Exactly(1)` operations in a single-sink acyclic graph. Preserve the existing repeated-stage Pydantic, binding, finite-bound, direct string `Literal` choice, and exact terminal response contracts. Read the repeated output only via `FromResult(..., invocation="final")`. Stable declaration priority breaks readiness ties; run the whole stage to closure before advancing. Explicit function-tool quotas reject before work. No choices outside the repeated stage in this graph, no interleaving, and no fallback to a compatibility executor. Published v0.16.0 retains the linear restriction.
+## Version 0.17.0: bounded repetition in required branches
 
-## Unreleased: a choice after a bounded stage closes
+Version 0.17.0 admits a single bounded required repeated stage among fully resolved required `Exactly(1)` operations in a single-sink acyclic graph. Preserve the existing repeated-stage Pydantic, binding, finite-bound, direct string `Literal` choice, and exact terminal response contracts. Read the repeated output only via `FromResult(..., invocation="final")`. Stable declaration priority breaks readiness ties; run the whole stage to closure before advancing. Explicit function-tool quotas reject before work. Independent siblings are fully resolved unless they participate in the explicit closed-result choice described below. No interleaving or fallback to a compatibility executor.
 
-A fully resolved required `Exactly(1)` operation can read `FromResult(stage, "field", invocation="final")` and return `list[Candidate]` for one downstream `AgentChoice(from_result=projection)`. Only the closed invocation feeds the projection; earlier results do not authorize candidates. The stage and suffix share one request budget and deadline. A singleton needs no additional model call. Do not mix this suffix choice with a producer-backed prefix choice or bind a choice directly to the repeated operation. Published v0.16.0 does not support this composition.
+<span id="unreleased-a-choice-after-a-bounded-stage-closes"></span>
+
+## Version 0.17.0: choose from the closed stage
+
+From version 0.17.0, a fully resolved required `Exactly(1)` operation can read `FromResult(stage, "field", invocation="final")` and return `list[Candidate]` for one downstream `AgentChoice(from_result=projection)`. Only the closed invocation feeds the projection; earlier results do not authorize candidates. The stage and suffix share one request budget and deadline. A singleton needs no additional model call. Do not mix this suffix choice with a producer-backed prefix choice or bind a choice directly to the repeated operation.
 
 ## Version 0.15.0 bounded repeated calls
 

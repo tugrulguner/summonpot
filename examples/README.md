@@ -373,11 +373,11 @@ A real integer quote calculation keeps the immutable discount default applicatio
 
 [Example 24](24_multiple_choice_branch_join/README.md) uses multiple producer-backed choice consumers in one required single-start graph. Each consumer has its own sequential decision frontier; a singleton needs no model. Multiple arguments on the same consumer are selected together instead. All frontiers share request/principal, usage and deadline; published v0.15.0 remains unchanged. No parallel scheduling, conditional skipping or recovery is introduced.
 
-### 25. A bounded inspection alongside a quote (unreleased)
+### 25. A bounded inspection alongside a quote (version 0.17.0 and later)
 
 [Example 25](25_repeated_branch_join/README.md) joins a fixed price calculation and the final observation from an independent bounded inspection. No ordering edge between those two operations is required.
 
-### 26. Choose an eligible delivery option after inspection (unreleased)
+### 26. Choose an eligible delivery option after inspection (version 0.17.0 and later)
 
 [Example 26](26_closed_stage_choice/README.md) uses a closed stage’s final result to determine eligible delivery choices before calculating the final quote.
 

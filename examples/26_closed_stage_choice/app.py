@@ -1,4 +1,4 @@
-"""Current source only: quote an order and choose an eligible delivery service."""
+"""Requires Summonpot 0.17.0 or later: quote an order and choose an eligible delivery service."""
 
 from typing import Literal
 
