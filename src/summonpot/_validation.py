@@ -453,7 +453,7 @@ def _repeated_stage_indices(
     allow_branches: bool = True,
     allow_closed_choice: bool = True,
 ) -> tuple[int, ...] | None:
-    """Order a bounded stage in a chain or a resolved single-sink graph."""
+    """Order one bounded stage and at most one outside choice in a single-sink graph."""
     if len(tools) < 2:
         return None
     repeated = []
@@ -523,18 +523,25 @@ def _repeated_stage_indices(
                         return None
                     saw_choice = True
                 elif source.from_result is not None:
-                    item = _producer_choice_type(source.from_result.output)
+                    item = _producer_choice_type(_choice_collection_type(source))
                     if item is None or (
                         source.item_type is not None and source.item_type is not item
                     ):
                         return None
-                    consumes_final = any(
+                    if source.final_field is not None:
+                        if (
+                            not allow_closed_choice
+                            or source.from_result is not tools[repeated_index].contract
+                        ):
+                            return None
+                        closed_choices += 1
+                        saw_final = True
+                    elif any(
                         type(binding) is FromResult
                         and binding.operation is tools[repeated_index].contract
                         and binding.invocation == "final"
                         for binding in (source.from_result.bind or {}).values()
-                    )
-                    if consumes_final:
+                    ):
                         if not allow_closed_choice or any(
                             type(binding) is AgentChoice
                             for binding in (source.from_result.bind or {}).values()
@@ -646,7 +653,7 @@ def _ordered_contract_tool_indices(
             return None
         for source in contract.bind.values():
             if type(source) is AgentChoice:
-                if source.from_result is None:
+                if source.from_result is None or source.final_field is not None:
                     return None
                 item = _producer_choice_type(source.from_result.output)
                 if item is None or (
@@ -724,11 +731,25 @@ def _immutable_chain_default(value: Any) -> bool:
     return False
 
 
+def _has_final_field_choice(tools: Sequence[Any]) -> bool:
+    return any(
+        type(source) is AgentChoice and source.final_field is not None
+        for tool in tools
+        if tool.contract is not None
+        for source in (tool.contract.bind or {}).values()
+    )
+
+
 def _validate_runtime_admission(*, endpoint: str, tools: list[Any]) -> None:
     """Reject explicit contracts that would fall onto unenforced agent execution."""
     from summonpot._checkpoint import _checkpoint_plan
 
+    final_field_choice = _has_final_field_choice(tools)
     if _checkpoint_plan(tools) is not None:
+        if final_field_choice:
+            raise TypeError(
+                "Direct final-field choices are not supported in checkpoints."
+            )
         return
     enforced = _enforced_contract_tool_index(tools)
     repeated = _repeated_contract_tool_index(tools)
@@ -738,6 +759,10 @@ def _validate_runtime_admission(*, endpoint: str, tools: list[Any]) -> None:
         or _producer_choice_graph_tool_indices(tools)
     )
     stage = _repeated_stage_indices(tools)
+    if final_field_choice and stage is None:
+        raise TypeError(
+            "Direct final-field choices require a supported closed repeated stage."
+        )
     for index, tool in enumerate(tools):
         if tool.contract is not None and tool.contract.bind is not None:
             for source in tool.contract.bind.values():
@@ -963,7 +988,7 @@ def _validate_bindings(
             # Offering a result to the model puts it into agent context, so it has
             # the same prerequisite as reading a field from it: the producer must
             # declare an output type, or the value reaches the model unvalidated.
-            # No field check here - AgentChoice names no field.
+            # The collection type check below also resolves a declared final field.
             _require_validatable_output(
                 endpoint=endpoint,
                 operation=operation,
@@ -1027,6 +1052,19 @@ def _require_compatible(
     )
 
 
+def _choice_collection_type(source: AgentChoice) -> Any:
+    producer = source.from_result
+    assert producer is not None
+    if source.final_field is None:
+        return producer.output
+    output = producer.output
+    if isinstance(output, type) and issubclass(output, BaseModel):
+        field = output.model_fields.get(source.final_field)
+        if field is not None and field.exclude is not True and field.exclude_if is None:
+            return field.annotation
+    return None
+
+
 def _chosen_type(source: AgentChoice) -> Any:
     """Return the declared type of a value the model chooses, if it is known.
 
@@ -1035,7 +1073,7 @@ def _chosen_type(source: AgentChoice) -> Any:
     and must not erase what the producer already proved.
     """
     if source.from_result is not None:
-        element = _selectable_item_type(source.from_result.output)[1]
+        element = _selectable_item_type(_choice_collection_type(source))[1]
         if not _is_unknown(element):
             return element
     return source.item_type
@@ -1049,7 +1087,12 @@ def _require_selectable(
     if producer is None:  # pragma: no cover - guarded by the caller
         return
 
-    selectable, item_type = _selectable_item_type(producer.output)
+    collection = _choice_collection_type(source)
+    if source.final_field is not None and _producer_choice_type(collection) is None:
+        raise TypeError(
+            "A closed-stage choice requires a visible typed candidate list."
+        )
+    selectable, item_type = _selectable_item_type(collection)
     if not selectable:
         raise TypeError(
             f"Endpoint {endpoint!r} offers argument {argument!r} of operation "
