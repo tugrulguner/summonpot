@@ -26,13 +26,17 @@ Execution stays sequential in declaration-priority readiness order. All domains 
 Explicit function-tool quota and private `allow_direct=False` reject the non-linear shape before work; existing linear compatibility remains unchanged. Version 0.15.0 branch/join execution remains choice-free. This adds no public graph API, parallelism, optional branches, graph repetition/checkpoints, feedback or durable recovery. Milestones 3 and 4 remain partial. See [example 24](https://github.com/tugrulguner/summonpot/blob/main/examples/24_multiple_choice_branch_join/README.md).
 
 
-## Unreleased: bounded repetition in a required branch/join contract
+<span id="unreleased-bounded-repetition-in-a-required-branchjoin-contract"></span>
 
-One nonterminal bounded repeated operation can run alongside fully resolved required `Exactly(1)` branches in a single-sink acyclic graph. Ready operations follow declaration priority; the repeated stage closes before execution advances. Its result readers use `FromResult(..., invocation="final")`. Only the repeated operation can contain choices in this shape. The existing typed repeated-stage contract and exact final response ownership still apply; the graph is not parallel. Published v0.16.0 retains the linear restriction.
+## Version 0.17.0: bounded repetition in required branches
 
-## Unreleased: choose from the closed stage
+One nonterminal bounded repeated operation can run alongside fully resolved required `Exactly(1)` branches in a single-sink acyclic graph. Ready operations follow declaration priority; the repeated stage closes before execution advances. Its result readers use `FromResult(..., invocation="final")`. A choice outside the repeated stage is supported only in the closed-result form below. The existing typed repeated-stage contract and exact final response ownership still apply; the graph is not parallel.
 
-One downstream `AgentChoice(from_result=projection)` can select among options from a fully resolved required operation that reads the repeated stage via `FromResult(..., invocation="final")` and returns a typed candidate list. The projection cannot read earlier invocations. A singleton requires no additional model call; ambiguity uses the same request budget and deadline as the stage. This is not supported by published v0.16.0.
+<span id="unreleased-choose-from-the-closed-stage"></span>
+
+## Version 0.17.0: choose from the closed stage
+
+One downstream `AgentChoice(from_result=projection)` can select among options from a fully resolved required operation that reads the repeated stage via `FromResult(..., invocation="final")` and returns a typed candidate list. The projection cannot read earlier invocations. A singleton requires no additional model call; ambiguity uses the same request budget and deadline as the stage.
 
 ## Version 0.15.0 bounded repeated calls
 
@@ -179,7 +183,7 @@ The current-checkout [path and HTTP-method example](https://github.com/tugrulgun
 
 ## Planned vocabulary
 
-`FromContext` outside the supported slices, primitive or untyped collection choices, direct unbounded choices inside chains, broader call bounds, and graph shapes outside the documented version 0.15.0 branch/join slice remain unsupported. `FromResult` and `after` also work in that fully resolved branch/join slice. Producer-backed choices remain restricted to the uniquely ordered sequential chain, except for the unreleased one-choice required-DAG source extension documented above. Eligible fully resolved chains run model-free from 0.12.0; any `AgentChoice` normally remains agent-mediated; see the result-dependent source exception included from version 0.14.0 above. Started, failed, or uncertain operations are not replayed in the same run, but this is not rollback or exactly-once external effects.
+`FromContext` outside the supported slices, primitive or untyped collection choices, direct unbounded choices inside chains, broader call bounds, and graph shapes outside the documented required branch/join forms remain unsupported. `FromResult` and `after` also work in resolved branch/join contracts. Producer-backed choices are supported in required single-start graphs from version 0.16.0 and through one explicit closed-stage projection from version 0.17.0. Eligible fully resolved chains run model-free from 0.12.0; any `AgentChoice` normally remains agent-mediated; see the result-dependent source exception included from version 0.14.0 above. Started, failed, or uncertain operations are not replayed in the same run, but this is not rollback or exactly-once external effects.
 
 
 ## Authenticated application context (included from version 0.13.0)

@@ -1,4 +1,4 @@
-"""Current source only: quote an order and attach its final inspection."""
+"""Requires Summonpot 0.17.0 or later: quote an order and attach its final inspection."""
 
 from typing import Literal
 

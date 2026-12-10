@@ -1,6 +1,6 @@
 # 25. Independent quote and bounded inspection
 
-Current source only; published v0.16.0 requires repeated stages to be in a linear chain.
+Requires Summonpot 0.17.0 or later.
 
 The price calculation and inspection stage have no dependency on each other. The final operation reads the subtotal and the inspection's validated final invocation. The agent chooses which declared check to run or when to finish within the bounds. Application code evaluates the check; the last observation is not approval of the whole order. The stage closes before execution advances, even if another operation is ready.
 

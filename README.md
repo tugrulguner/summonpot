@@ -782,6 +782,9 @@ Summonpot does not implement login or authentication policy. For HTTP routes, `S
 
 ## Examples
 
+One bounded repeat stage can run alongside independent required operations in a sequential branch/join contract. Once the stage closes, a required operation can read its final validated result with `FromResult(..., invocation="final")` and project the eligible candidates for one downstream `AgentChoice(from_result=projection)`. Earlier invocations cannot supply candidates. A singleton requires no extra model call.
+
+
 The [`examples/`](examples/) directory grows from one endpoint to a multi-file service:
 
 | Level | Example | What it demonstrates |
@@ -811,8 +814,8 @@ The [`examples/`](examples/) directory grows from one endpoint to a multi-file s
 | 22 | [`22_contract_defaults/`](examples/22_contract_defaults/) | Callable defaults and contract metadata (included from version 0.15.0) |
 | 23 | [`23_choice_branch_join/`](examples/23_choice_branch_join/) | One bounded choice in independent branches (included from version 0.16.0) |
 | 24 | [`24_multiple_choice_branch_join/`](examples/24_multiple_choice_branch_join/) | Independent shipping and packaging choices (included from version 0.16.0) |
-| 25 | [`25_repeated_branch_join/`](examples/25_repeated_branch_join/) | Quote and bounded inspection on independent branches (unreleased) |
-| 26 | [`26_closed_stage_choice/`](examples/26_closed_stage_choice/) | Choose a delivery offer from a closed inspection stage (unreleased) |
+| 25 | [`25_repeated_branch_join/`](examples/25_repeated_branch_join/) | Quote and bounded inspection on independent branches (included from version 0.17.0) |
+| 26 | [`26_closed_stage_choice/`](examples/26_closed_stage_choice/) | Choose a delivery offer from a closed inspection stage (included from version 0.17.0) |
 
 The [examples guide](examples/README.md) explains capability progression and release boundaries.
 

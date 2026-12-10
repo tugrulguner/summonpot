@@ -297,12 +297,14 @@ Version 0.15.0 implements framework-owned producer-choice progression, a narrow 
 
 The repeated-call slice covers one required typed operation with a Pydantic request, at least one `FromRequest`, direct closed string-valued `Literal` choices, supported request/context sources or immutable defaults, exact full operation-output/endpoint-response annotation identity, and positive finite effective bounds. Summonpot owns the sequential loop, reserves starts before application code, counts validated successes for the minimum, retains per-invocation identity/results and failed or uncertain reservations, and returns the final successful canonical invocation result after legal finish or automatic maximum completion. Any later failure aborts; an earlier success is not a fallback response. Explicit function-tool quotas reject this new shape before work rather than silently weakening limits.
 
-Current unreleased source composes one bounded repeated stage with fully resolved required branches. The stage runs to closure in one position in the sequence; downstream readers still use `invocation="final"`. See [example 25](examples/25_repeated_branch_join/README.md). This does not complete milestone 3 or milestone 4.
+Version 0.17.0 composes one bounded repeated stage with fully resolved required branches. The stage runs to closure in one position in the sequence; downstream readers still use `invocation="final"`. See [example 25](examples/25_repeated_branch_join/README.md). This does not complete milestone 3 or milestone 4.
+
+Version 0.17.0 also supports one producer-backed choice from a required operation that explicitly projects the closed stage's final result. See [example 26](examples/26_closed_stage_choice/README.md).
 
 The remaining work in milestone 3 is broader than the admitted single-stage contracts:
 
 - Broader feedback workflows, repeated consumers, arbitrary receipt-fed rounds and richer inspect/correct/verify graphs remain outside the checkpoint slice.
-- Current unreleased source supports one producer-backed choice from a required operation that explicitly projects the closed stage's final result. Direct selection from repeated outputs, arbitrary historical invocation references, repeated-result aggregation, and multiple or nested repeated stages remain outside this slice.
+- Direct selection from repeated outputs, arbitrary historical invocation references, repeated-result aggregation, and multiple or nested repeated stages remain outside this slice.
 - General graphs, cycles, parallel scheduling, durable execution/resumption, rollback, or distributed exactly-once effects.
 
 The new narrow contract addresses only `FromResult(..., invocation="final")` from one

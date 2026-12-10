@@ -1,5 +1,6 @@
 """The current multi-choice source contract must be discoverable independently."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -47,7 +48,7 @@ def test_current_multiple_choice_contract(path):
     ]:
         assert term in section, (path, term)
     assert "24_multiple_choice_branch_join" in section
-    assert "unreleased" not in section
+    assert "unreleased" not in re.sub(r'<span id="[^"]+"></span>', "", section)
 
 
 def test_new_example_is_discoverable_in_both_indexes():
