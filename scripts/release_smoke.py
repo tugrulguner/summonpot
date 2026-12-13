@@ -233,6 +233,17 @@ CASES = (
         },
     ),
     ExampleCase(
+        "27_direct_closed_stage_choice/app.py",
+        "POST",
+        "/direct-delivery-quote",
+        {
+            "units": 3,
+            "unit_price_cents": 1250,
+            "available_units": 4,
+            "maximum_unit_price_cents": 1300,
+        },
+    ),
+    ExampleCase(
         "25_repeated_branch_join/app.py",
         "POST",
         "/quote-inspection",
@@ -418,7 +429,7 @@ def choose(messages,info):
     assert len(info.output_tools)==1
     prompts=[p.content for m in messages if isinstance(m,ModelRequest) for p in m.parts if isinstance(p,UserPromptPart) and isinstance(p.content,str)]
     properties=set(info.output_tools[0].parameters_json_schema['properties'])
-    if properties=={{'decision_slot_0'}} and {source.parent.name == "26_closed_stage_choice"!r}:
+    if properties=={{'decision_slot_0'}} and {(source.parent.name in ("26_closed_stage_choice", "27_direct_closed_stage_choice"))!r}:
         domain=json.loads(prompts[0].splitlines()[-1])['decision_slot_0']
         options={{entry['value']['service']:entry['token'] for entry in domain['candidates']}}
         assert set(options)=={{'pickup','courier'}}
@@ -623,6 +634,7 @@ def _verify_case(
         "16_stage_chain/app.py",
         "25_repeated_branch_join/app.py",
         "26_closed_stage_choice/app.py",
+        "27_direct_closed_stage_choice/app.py",
     }:
         served_source = _bounded_audit_smoke_wrapper(source, workdir)
     elif case.source == "05_bounded_runtime.py" or (
@@ -744,11 +756,28 @@ def _verify_case(
             assert json.loads(rejected_body) == {
                 "detail": "Request data did not satisfy a receiving operation contract."
             }
-        if case.source == "26_closed_stage_choice/app.py":
+        if case.source in {
+            "26_closed_stage_choice/app.py",
+            "27_direct_closed_stage_choice/app.py",
+        }:
             assert response_body == {
                 "subtotal_cents": 3750,
                 "service": "courier",
                 "total_cents": 4200,
+            }
+        if case.source == "27_direct_closed_stage_choice/app.py":
+            assert case.payload is not None
+            singleton, singleton_body = _request(
+                base_url,
+                "POST",
+                case.path,
+                {**case.payload, "maximum_unit_price_cents": 1000},
+            )
+            assert singleton == 200, singleton_body
+            assert json.loads(singleton_body) == {
+                "subtotal_cents": 3750,
+                "service": "pickup",
+                "total_cents": 3750,
             }
         if case.source == "25_repeated_branch_join/app.py":
             assert response_body == {

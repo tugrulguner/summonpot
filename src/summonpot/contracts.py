@@ -82,6 +82,12 @@ class AgentChoice(ArgumentSource):
     membership uses token identity, never Python equality. Authenticated context
     bindings are framework-owned and hidden from model arguments.
 
+    Use ``AgentChoice(from_result=stage, final_field="offers")`` to select
+    from a declared ``list[Candidate]`` field on a bounded repeated stage's
+    final validated result. The field name is the Python attribute name,
+    not a serialization alias. Only one such choice is supported in the stage
+    contract; it cannot be combined with another producer-backed choice there.
+
     This is a claim about one argument, not about an endpoint. An endpoint whose every
     argument is bound may still need a model — for an unresolved ordering, a choice
     between operations, or a response it cannot compose. Whether an endpoint can run
@@ -91,6 +97,17 @@ class AgentChoice(ArgumentSource):
 
     from_result: Operation | None = None
     item_type: Any = None
+    final_field: str | None = dataclass_field(default=None, kw_only=True)
+
+    def __post_init__(self) -> None:
+        if self.final_field is not None and (
+            self.from_result is None
+            or type(self.final_field) is not str
+            or not self.final_field
+        ):
+            raise TypeError(
+                "A closed-stage choice requires a producer and a named final field."
+            )
 
 
 # ---------------------------------------------------------------------------
