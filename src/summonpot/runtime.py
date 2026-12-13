@@ -112,19 +112,21 @@ def _ensure_choice_sets(
                 )
             snapshot = closed.result
             schema = _resolve_projection_wrappers(snapshot, projection, definitions)
-            field = (
-                next(
+            name = binding.source.final_field
+            # RootModel stores its collection schema on item, not in fields.
+            collection = None
+            if schema is not None and schema.kind == "root-model" and name == "root":
+                collection = schema.item
+            elif schema is not None and schema.kind == "model":
+                collection = next(
                     (
-                        f
+                        f.schema
                         for f in schema.fields
-                        if f.name == binding.source.final_field and not f.excluded
+                        if f.name == name and not f.excluded
                     ),
                     None,
                 )
-                if schema is not None and schema.kind == "model"
-                else None
-            )
-            if field is None or not isinstance(snapshot, BaseModel):
+            if collection is None or not isinstance(snapshot, BaseModel):
                 raise _ChoiceUnavailableError(
                     "Declared candidate field is unavailable."
                 )
@@ -135,8 +137,8 @@ def _ensure_choice_sets(
                 raise _ChoiceUnavailableError(
                     "Declared candidate field is unavailable."
                 )
-            result = dict.get(storage, field.name)
-            projection = field.schema
+            result = dict.get(storage, name)
+            projection = collection
         if type(result) is not list or not 1 <= list.__len__(result) <= 128:
             raise _ChoiceUnavailableError(
                 "Declared candidate domain is empty or exceeds its supported bound."

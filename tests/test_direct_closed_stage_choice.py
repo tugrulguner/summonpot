@@ -5,7 +5,7 @@ from typing import Literal
 
 import pytest
 from fastapi.testclient import TestClient
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, RootModel
 from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.usage import UsageLimits
@@ -47,6 +47,10 @@ class Quote(BaseModel):
     subtotal: int
 
 
+class NamedRoot(BaseModel):
+    root: list[Candidate]
+
+
 class Report(BaseModel):
     subtotal: int
     service: str
@@ -65,26 +69,29 @@ def make_app(
     single_start=False,
     expire=False,
     mixed=False,
+    snapshot_type: type[BaseModel] = Snapshot,
 ):
     def quote(units: int) -> Quote:
         events.append("quote")
         return Quote(subtotal=units * 100)
 
-    async def review(units: int, check: Literal["stock", "window"]) -> Snapshot:
+    async def review(units: int, check: Literal["stock", "window"]) -> BaseModel:
         events.append(check)
         assert units == 3
         if fail and check == "window":
             raise ValueError("private inspection detail")
         if expire and check == "window":
             _runtime_deadline.set(0.0)
-        return Snapshot(
-            offers=[
-                Candidate(service=service)
-                for service in (
-                    ["stock-only"] if check == "stock" and not finish else offers
-                )
-            ]
+        services = ["stock-only"] if check == "stock" and not finish else offers
+        candidates = [Candidate(service=service) for service in services]
+        if snapshot_type is Snapshot:
+            return Snapshot(offers=candidates)
+        return snapshot_type.model_validate(
+            candidates if issubclass(snapshot_type, RootModel) else {"root": candidates}
         )
+
+    # Register each concrete output type with the same inspection behavior.
+    review.__annotations__["return"] = snapshot_type
 
     def eligible_offers(offers: list[Candidate]) -> list[Candidate]:
         events.append(("offers", [item.service for item in offers]))
@@ -125,7 +132,13 @@ def make_app(
     )
     domain = Operation(
         eligible_offers,
-        bind={"offers": FromResult(stage, "offers", invocation="final")},
+        bind={
+            "offers": FromResult(
+                stage,
+                field if snapshot_type is not Snapshot else "offers",
+                invocation="final",
+            )
+        },
     )
     source = (
         AgentChoice(from_result=stage, final_field=field)
@@ -247,6 +260,36 @@ def test_exactly_once_producer_does_not_have_a_closed_stage():
             single_start=True,
         )
     assert events == []
+
+
+@pytest.mark.parametrize("snapshot_type", [RootModel[list[Candidate]], NamedRoot])
+@pytest.mark.parametrize("direct", [True, False])
+@pytest.mark.parametrize("finish", [True, False])
+def test_root_list_choices(snapshot_type, direct, finish):
+    events = []
+    offers = ["standard", "express"] if finish else ["pickup"]
+    app = make_app(
+        events,
+        linear=True,
+        offers=offers,
+        budget=3 if finish else 2,
+        finish=finish,
+        direct=direct,
+        field="root",
+        snapshot_type=snapshot_type,
+    )
+    with TestClient(build_app(app)) as client:
+        response = client.post("/quote", json={"units": 3})
+    assert response.status_code == 200, (response.text, events)
+    assert response.json() == {"subtotal": 300, "service": offers[-1]}
+    expected: list[object] = ["quote", "model", "stock", "model"]
+    if not finish:
+        expected.append("window")
+    if not direct:
+        expected.append(("offers", offers))
+    if finish:
+        expected.append("model")
+    assert events == [*expected, "report"]
 
 
 def test_failed_final_iteration_cannot_offer_earlier_results():
