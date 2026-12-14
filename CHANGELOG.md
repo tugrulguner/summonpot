@@ -10,6 +10,14 @@ release assembles them here — run `make changelog-draft` to preview them.
 
 <!-- towncrier release notes start -->
 
+## [0.18.0] - 2026-12-14
+
+### Added
+
+- Allow one downstream `AgentChoice(from_result=stage, final_field="offers")` to select directly from a typed list on a bounded repeat stage’s final validated result, without a pass-through operation.
+- Join the final validated results of two independent, sequential bounded repeat stages in one required operation without new declaration syntax.
+
+
 ## [0.17.0] - 2026-12-09
 
 ### Added

@@ -1,4 +1,4 @@
-"""Unreleased source: choose directly from a closed inspection result."""
+"""Summonpot 0.18.0 and later: choose directly from a closed inspection result."""
 
 from typing import Literal
 

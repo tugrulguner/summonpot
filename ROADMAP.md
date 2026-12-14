@@ -301,10 +301,12 @@ Version 0.17.0 composes one bounded repeated stage with fully resolved required 
 
 Version 0.17.0 also supports one producer-backed choice from a required operation that explicitly projects the closed stage's final result. See [example 26](examples/26_closed_stage_choice/README.md).
 
-The remaining work in milestone 3 is broader than the admitted single-stage contracts:
+Version 0.18.0 supports [choosing directly from a final list field](examples/27_direct_closed_stage_choice/README.md) without a pass-through operation. A separate contract can [join two independent repeat stages](examples/28_independent_repeat_stages/README.md) in one resolved operation.
+
+The remaining work in milestone 3 goes beyond these bounded contracts:
 
 - Broader feedback workflows, repeated consumers, arbitrary receipt-fed rounds and richer inspect/correct/verify graphs remain outside the checkpoint slice.
-- Unreleased source supports selecting from one typed list field of the closing invocation without a pass-through operation. Unreleased source also supports [two independent repeat stages with a single resolved join](examples/28_independent_repeat_stages/README.md). Selection from earlier invocations, aggregation across iterations, dependent or nested repeat stages and more than two stages remain unsupported.
+- Selection from earlier invocations, aggregation across iterations, dependent or nested repeat stages and more than two stages remain unsupported.
 - General graphs, cycles, parallel scheduling, durable execution/resumption, rollback, or distributed exactly-once effects.
 
 The new narrow contract addresses only `FromResult(..., invocation="final")` from one
