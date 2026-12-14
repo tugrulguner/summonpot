@@ -18,6 +18,12 @@ Version 0.15.0 supports a narrow, fully resolved required `Exactly(1)` acyclic g
 
 Version 0.16.0 extends the required single-start graph to one or more producer-backed choices. The compiled order still drives every operation start; only ambiguous arguments on the current consumer reach the selector. The selector has no business-function tools, and the terminal operation still owns the response. See the [operation reference](/reference/operations/) for limits and admission requirements.
 
+## Version 0.18.0: direct final-field choices and independent stages
+
+When the closing result already contains the eligible list, use `AgentChoice(from_result=stage, final_field="offers")` on one required downstream operation. Keep the explicit projection when application logic must determine eligibility. Only the final validated list supplies candidates. A singleton skips selection; an empty list or more than 128 candidates fails before the consumer starts.
+
+A separate contract can join two independent bounded repeat stages. Each closes before the next operation starts, in declaration order. They share one request budget and deadline but keep separate bounds and previous results. One resolved `Exactly(1)` operation reads both results with `FromResult(..., invocation="final")`. Neither stage can depend on the other. The join cannot request an agent choice.
+
 ## Version 0.17.0: bounded stages and closed-result choices
 
 One bounded repeat stage can run alongside independent required operations in a sequential branch/join contract. Once the stage closes, a required operation can read its final validated result with `FromResult(..., invocation="final")` and project the eligible candidates for one downstream `AgentChoice(from_result=projection)`. Earlier invocations cannot supply candidates. A singleton requires no extra model call.

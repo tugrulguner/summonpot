@@ -381,11 +381,11 @@ A real integer quote calculation keeps the immutable discount default applicatio
 
 [Example 26](26_closed_stage_choice/README.md) uses a closed stage’s final result to determine eligible delivery choices before calculating the final quote.
 
-### 27. Select directly from final inspection offers (unreleased)
+### 27. Select directly from final inspection offers (version 0.18.0 and later)
 
 [Example 27](27_direct_closed_stage_choice/README.md) binds the terminal quote directly to the closing inspection’s eligible options, without a pass-through operation.
 
-### 28. Join independent bounded inspections (unreleased)
+### 28. Join independent bounded inspections (version 0.18.0 and later)
 
 [Example 28](28_independent_repeat_stages/README.md) runs inventory and pricing inspections in sequence, then combines their final validated results in one quote.
 

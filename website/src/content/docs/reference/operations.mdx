@@ -38,13 +38,17 @@ One nonterminal bounded repeated operation can run alongside fully resolved requ
 
 One downstream `AgentChoice(from_result=projection)` can select among options from a fully resolved required operation that reads the repeated stage via `FromResult(..., invocation="final")` and returns a typed candidate list. The projection cannot read earlier invocations. A singleton requires no additional model call; ambiguity uses the same request budget and deadline as the stage.
 
-## Two independent bounded stages (unreleased)
+<span id="two-independent-bounded-stages-unreleased"></span>
+
+## Version 0.18.0: two independent bounded stages
 
 Declare exactly two required bounded repeat stages and one fully resolved `Required(..., calls=Exactly(1))` terminal operation. Each stage needs its own direct string `Literal` choice and a Pydantic result. The terminal reads both results using `FromResult(..., invocation="final")`. The stages cannot depend on one another, even through `after`. No other operations or producer-backed choices are supported in this shape.
 
 Execution is sequential in stage declaration order. Each stage has separate bounds, previous-result evidence and closure. Both share the request budget and deadline. A failed stage prevents later starts; earlier effects are not rolled back.
 
-## Direct final-field choice (unreleased)
+<span id="direct-final-field-choice-unreleased"></span>
+
+## Version 0.18.0: direct final-field choice
 
 When the closing invocation already returns eligible candidates, use `AgentChoice(from_result=stage, final_field="offers")` on one required downstream `Exactly(1)` operation. `offers` is the declared Python field name of an included `list[Candidate]` on the repeated stage's Pydantic result. Aliases, excluded fields, history, checkpoints, and combining it with another producer-backed choice in the same repeat contract are not supported. Only the closing invocation supplies candidates. A singleton needs no extra model call; empty and oversized lists fail before the consumer starts. Keep the explicit projection form from version 0.17.0 if application code needs to filter or transform candidates.
 
@@ -193,7 +197,7 @@ The current-checkout [path and HTTP-method example](https://github.com/tugrulgun
 
 ## Planned vocabulary
 
-`FromContext` outside the supported slices, primitive or untyped collection choices, direct unbounded choices inside chains, broader call bounds, and graph shapes outside the documented required branch/join forms remain unsupported. `FromResult` and `after` also work in resolved branch/join contracts. Producer-backed choices are supported in required single-start graphs from version 0.16.0 and through one explicit closed-stage projection from version 0.17.0. Eligible fully resolved chains run model-free from 0.12.0; any `AgentChoice` normally remains agent-mediated; see the result-dependent source exception included from version 0.14.0 above. Started, failed, or uncertain operations are not replayed in the same run, but this is not rollback or exactly-once external effects.
+`FromContext` outside the supported slices, primitive or untyped collection choices, direct unbounded choices inside chains, broader call bounds, and graph shapes outside the documented required branch/join forms remain unsupported. `FromResult` and `after` also work in resolved branch/join contracts. Producer-backed choices are supported in required single-start graphs from version 0.16.0 and through one explicit closed-stage projection from version 0.17.0. Version 0.18.0 also allows a direct final-field choice. Eligible fully resolved chains run model-free from 0.12.0; any `AgentChoice` normally remains agent-mediated; see the result-dependent source exception included from version 0.14.0 above. Started, failed, or uncertain operations are not replayed in the same run, but this is not rollback or exactly-once external effects.
 
 
 ## Authenticated application context (included from version 0.13.0)

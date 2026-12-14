@@ -1,4 +1,4 @@
-"""Unreleased source: join two independent, bounded inspections."""
+"""Summonpot 0.18.0 and later: join two independent, bounded inspections."""
 
 from typing import Literal
 
