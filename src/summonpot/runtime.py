@@ -1044,9 +1044,6 @@ class Runtime:
     ) -> Any:
         """Own bounded sequential starts; only the next decision is model-owned."""
         assert plan.repeated_tool is not None
-        tool = plan.tools[plan.repeated_tool]
-        assert tool.maximum is not None
-        state = run.states[tool.identity]
         usage = RunUsage()
         limits = self.usage_limits or UsageLimits()
         _check_runtime_deadline()
@@ -1104,59 +1101,61 @@ class Runtime:
             )
             _check_runtime_deadline()
 
-        if plan.repeated_order is not None:
-            for identity in plan.repeated_order:
-                if identity == tool.identity:
-                    break
-                await invoke_once(plan.tools[identity])
-        if decision_model is None:
-            decision_model = self.model_for(endpoint)
-        model = decision_model
-        while state.started < tool.maximum:
-            supplied = await self._select_repeated_decision(
-                plan, tool, run, request, model, usage, limits
-            )
-            _check_runtime_deadline()
-            if supplied is None:
-                break
-            await _invoke_bound_operation(
-                tool,
-                run,
-                supplied,
-                redact_application_error=_http_error_boundary.get(),
-            )
-            _check_runtime_deadline()
-        if (
-            state.running
-            or state.succeeded < tool.minimum
-            or not state.invocations
-            or state.invocations[-1].outcome != "succeeded"
-        ):
-            raise _OperationOutputError(
-                "Repeated execution has no legal terminal result."
-            )
-        if plan.repeated_terminal is not None:
-            async with run.lock:
-                _check_runtime_deadline()
-                if (
-                    state.closed is not None
-                    or state.running
-                    or state.succeeded < tool.minimum
-                    or state.outcome != "succeeded"
-                    or state.invocations[-1].outcome != "succeeded"
-                ):
-                    raise _OperationOutputError("Repeated stage has no legal closure.")
-                invocation = state.invocations[-1]
-                state.closed = _ClosedStage(
-                    tool.identity, invocation.ordinal, invocation.result
+        order = plan.repeated_order or (plan.repeated_tool,)
+        for identity in order:
+            tool = plan.tools[identity]
+            if not tool.repeated:
+                await invoke_once(tool)
+                continue
+            assert tool.maximum is not None
+            state = run.states[identity]
+            if decision_model is None:
+                decision_model = self.model_for(endpoint)
+            model = decision_model
+            while state.started < tool.maximum:
+                supplied = await self._select_repeated_decision(
+                    plan, tool, run, request, model, usage, limits
                 )
-            assert plan.repeated_order is not None
-            suffix = plan.repeated_order[plan.repeated_order.index(tool.identity) + 1 :]
-            for identity in suffix:
-                await invoke_once(plan.tools[identity])
+                _check_runtime_deadline()
+                if supplied is None:
+                    break
+                await _invoke_bound_operation(
+                    tool,
+                    run,
+                    supplied,
+                    redact_application_error=_http_error_boundary.get(),
+                )
+                _check_runtime_deadline()
+            if (
+                state.running
+                or state.succeeded < tool.minimum
+                or not state.invocations
+                or state.invocations[-1].outcome != "succeeded"
+            ):
+                raise _OperationOutputError(
+                    "Repeated execution has no legal terminal result."
+                )
+            if plan.repeated_terminal is not None:
+                async with run.lock:
+                    _check_runtime_deadline()
+                    if (
+                        state.closed is not None
+                        or state.running
+                        or state.succeeded < tool.minimum
+                        or state.outcome != "succeeded"
+                        or state.invocations[-1].outcome != "succeeded"
+                    ):
+                        raise _OperationOutputError(
+                            "Repeated stage has no legal closure."
+                        )
+                    invocation = state.invocations[-1]
+                    state.closed = _ClosedStage(
+                        tool.identity, invocation.ordinal, invocation.result
+                    )
+        if plan.repeated_terminal is not None:
             output = run.states[plan.repeated_terminal].result
         else:
-            output = state.invocations[-1].result
+            output = run.states[plan.repeated_tool].invocations[-1].result
         assert plan.output_auditor is not None
         try:
             output = plan.output_auditor(output)

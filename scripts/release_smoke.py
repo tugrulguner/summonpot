@@ -233,6 +233,12 @@ CASES = (
         },
     ),
     ExampleCase(
+        "28_independent_repeat_stages/app.py",
+        "POST",
+        "/quote",
+        {"units": 10, "local_units": 3, "regional_units": 14, "unit_price_cents": 500},
+    ),
+    ExampleCase(
         "27_direct_closed_stage_choice/app.py",
         "POST",
         "/direct-delivery-quote",
@@ -429,7 +435,11 @@ def choose(messages,info):
     assert len(info.output_tools)==1
     prompts=[p.content for m in messages if isinstance(m,ModelRequest) for p in m.parts if isinstance(p,UserPromptPart) and isinstance(p.content,str)]
     properties=set(info.output_tools[0].parameters_json_schema['properties'])
-    if properties=={{'decision_slot_0'}} and {(source.parent.name in ("26_closed_stage_choice", "27_direct_closed_stage_choice"))!r}:
+    if {source.parent.name == "28_independent_repeat_stages"!r}:
+        prompt=json.loads(prompts[0])
+        action={{'inventory':('local','regional'),'pricing':('base','volume',None)}}[prompt['operation']][prompt['starts']]
+        payload={{'decision':'finish'}} if action is None else {{'decision':'invoke','argument_0':action}}
+    elif properties=={{'decision_slot_0'}} and {(source.parent.name in ("26_closed_stage_choice", "27_direct_closed_stage_choice"))!r}:
         domain=json.loads(prompts[0].splitlines()[-1])['decision_slot_0']
         options={{entry['value']['service']:entry['token'] for entry in domain['candidates']}}
         assert set(options)=={{'pickup','courier'}}
@@ -635,6 +645,7 @@ def _verify_case(
         "25_repeated_branch_join/app.py",
         "26_closed_stage_choice/app.py",
         "27_direct_closed_stage_choice/app.py",
+        "28_independent_repeat_stages/app.py",
     }:
         served_source = _bounded_audit_smoke_wrapper(source, workdir)
     elif case.source == "05_bounded_runtime.py" or (
@@ -765,6 +776,8 @@ def _verify_case(
                 "service": "courier",
                 "total_cents": 4200,
             }
+        if case.source == "28_independent_repeat_stages/app.py":
+            assert response_body == {"can_fulfill": True, "total_cents": 4500}
         if case.source == "27_direct_closed_stage_choice/app.py":
             assert case.payload is not None
             singleton, singleton_body = _request(

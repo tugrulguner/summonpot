@@ -38,6 +38,12 @@ One nonterminal bounded repeated operation can run alongside fully resolved requ
 
 One downstream `AgentChoice(from_result=projection)` can select among options from a fully resolved required operation that reads the repeated stage via `FromResult(..., invocation="final")` and returns a typed candidate list. The projection cannot read earlier invocations. A singleton requires no additional model call; ambiguity uses the same request budget and deadline as the stage.
 
+## Two independent bounded stages (unreleased)
+
+Declare exactly two required bounded repeat stages and one fully resolved `Required(..., calls=Exactly(1))` terminal operation. Each stage needs its own direct string `Literal` choice and a Pydantic result. The terminal reads both results using `FromResult(..., invocation="final")`. The stages cannot depend on one another, even through `after`. No other operations or producer-backed choices are supported in this shape.
+
+Execution is sequential in stage declaration order. Each stage has separate bounds, previous-result evidence and closure. Both share the request budget and deadline. A failed stage prevents later starts; earlier effects are not rolled back.
+
 ## Direct final-field choice (unreleased)
 
 When the closing invocation already returns eligible candidates, use `AgentChoice(from_result=stage, final_field="offers")` on one required downstream `Exactly(1)` operation. `offers` is the declared Python field name of an included `list[Candidate]` on the repeated stage's Pydantic result. Aliases, excluded fields, history, checkpoints, and combining it with another producer-backed choice in the same repeat contract are not supported. Only the closing invocation supplies candidates. A singleton needs no extra model call; empty and oversized lists fail before the consumer starts. Keep the explicit projection form from version 0.17.0 if application code needs to filter or transform candidates.
