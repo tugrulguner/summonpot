@@ -59,6 +59,12 @@ Version 0.17.0 admits a single bounded required repeated stage among fully resol
 
 From version 0.17.0, a fully resolved required `Exactly(1)` operation can read `FromResult(stage, "field", invocation="final")` and return `list[Candidate]` for one downstream `AgentChoice(from_result=projection)`. Only the closed invocation feeds the projection; earlier results do not authorize candidates. The stage and suffix share one request budget and deadline. A singleton needs no additional model call. Do not mix this suffix choice with a producer-backed prefix choice or bind a choice directly to the repeated operation.
 
+## Two independent bounded stages (unreleased)
+
+Declare exactly two required bounded repeat stages and one fully resolved `Required(..., calls=Exactly(1))` terminal operation. Each stage needs its own direct string `Literal` choice and a Pydantic result. The terminal reads both results using `FromResult(..., invocation="final")`. The stages cannot depend on one another, even through `after`. No other operations or producer-backed choices are supported in this shape.
+
+Execution is sequential in stage declaration order. Each stage has separate bounds, previous-result evidence and closure. Both share the request budget and deadline. A failed stage prevents later starts; earlier effects are not rolled back.
+
 ## Direct final-field choice (unreleased)
 
 When the closing invocation already returns eligible candidates, use `AgentChoice(from_result=stage, final_field="offers")` on one required downstream `Exactly(1)` operation. `offers` is the declared Python field name of an included `list[Candidate]` on the repeated stage's Pydantic result. Aliases, excluded fields, history, checkpoints, and combining it with another producer-backed choice in the same repeat contract are not supported. Only the closing invocation supplies candidates. A singleton needs no extra model call; empty and oversized lists fail before the consumer starts. Keep the explicit projection form from version 0.17.0 if application code needs to filter or transform candidates.

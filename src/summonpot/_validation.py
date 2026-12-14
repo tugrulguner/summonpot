@@ -453,7 +453,7 @@ def _repeated_stage_indices(
     allow_branches: bool = True,
     allow_closed_choice: bool = True,
 ) -> tuple[int, ...] | None:
-    """Order one bounded stage and at most one outside choice in a single-sink graph."""
+    """Order one bounded stage or two independent stages feeding a resolved join."""
     if len(tools) < 2:
         return None
     repeated = []
@@ -475,15 +475,21 @@ def _repeated_stage_indices(
             repeated.append(index)
         elif bounds.minimum != 1 or bounds.maximum != 1:
             return None
-    if len(repeated) != 1:
+    # Two stages must both feed the only other operation, never each other.
+    dual = len(repeated) == 2
+    if dual and (len(tools) != 3 or not allow_branches):
         return None
+    if not dual and len(repeated) != 1:
+        return None
+    final_sources: set[int] = set()
+    decision_stages: set[int] = set()
     repeated_index = repeated[0]
     identities = {id(tool.contract): index for index, tool in enumerate(tools)}
     if len(identities) != len(tools):
         return None
     predecessors: list[set[int]] = [set() for _ in tools]
     successors: list[set[int]] = [set() for _ in tools]
-    saw_request = saw_choice = saw_final = False
+    saw_request = False
     prefix_choices = 0
     closed_choices = 0
     prefix_consumer = None
@@ -503,16 +509,16 @@ def _repeated_stage_indices(
                 producer = identities.get(id(source.operation))
                 if producer is None or producer == index:
                     return None
-                if producer == repeated_index:
+                if producer in repeated:
                     if source.invocation != "final":
                         return None
-                    saw_final = True
+                    final_sources.add(producer)
                 elif source.invocation is not None:
                     return None
                 references.append(source.operation)
             elif type(source) is AgentChoice:
                 annotation = annotations.get(name)
-                if index == repeated_index:
+                if index in repeated:
                     values = get_args(annotation)
                     if (
                         source.from_result is not None
@@ -521,7 +527,9 @@ def _repeated_stage_indices(
                         or not all(type(value) is str for value in values)
                     ):
                         return None
-                    saw_choice = True
+                    decision_stages.add(index)
+                elif dual:
+                    return None
                 elif source.from_result is not None:
                     item = _producer_choice_type(_choice_collection_type(source))
                     if item is None or (
@@ -535,7 +543,7 @@ def _repeated_stage_indices(
                         ):
                             return None
                         closed_choices += 1
-                        saw_final = True
+                        final_sources.add(repeated_index)
                     elif any(
                         type(binding) is FromResult
                         and binding.operation is tools[repeated_index].contract
@@ -572,8 +580,11 @@ def _repeated_stage_indices(
             predecessors[index].add(producer)
             successors[producer].add(index)
     if (
-        not (saw_request and saw_choice and saw_final)
+        not saw_request
+        or final_sources != set(repeated)
+        or decision_stages != set(repeated)
         or prefix_choices + closed_choices > 1
+        or (dual and any(predecessors[i] for i in repeated))
     ):
         return None
     if sum(not edges for edges in successors) != 1:

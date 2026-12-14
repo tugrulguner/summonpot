@@ -191,6 +191,7 @@ class _CompiledEndpoint:
     direct_chain_order: tuple[int, ...] | None = None
     result_dependent_order: tuple[int, ...] | None = None
     producer_choice_graph: bool = False
+    # Entry point for repeat dispatch. Each compiled tool marks its own repetition.
     repeated_tool: int | None = None
     repeated_terminal: int | None = None
     repeated_order: tuple[int, ...] | None = None
@@ -1144,29 +1145,33 @@ def _compile_endpoint(
             "Branch/join repeated stages require standard endpoint compilation, "
             "as do stages with a closed-result choice."
         )
-    repeated_index = (
-        next(
-            index
-            for index in stage_indices
-            if (bounds := source_tools[index].bounds) is not None
-            and bounds.maximum is not None
-            and bounds.maximum > 1
-        )
-        if stage_indices
-        else _repeated_contract_tool_index(source_tools)
+    repeated_indices = tuple(
+        index
+        for index in stage_indices or ()
+        if (bounds := source_tools[index].bounds) is not None
+        and bounds.maximum is not None
+        and bounds.maximum > 1
     )
+    if not repeated_indices:
+        standalone = _repeated_contract_tool_index(source_tools)
+        if standalone is not None:
+            repeated_indices = (standalone,)
+    repeated_index = repeated_indices[0] if repeated_indices else None
     if stage_indices is not None:
         assert repeated_index is not None
-        producer_contract = source_tools[repeated_index].contract
         terminal_contract = source_tools[stage_indices[-1]].contract
-        assert producer_contract is not None and terminal_contract is not None
+        assert terminal_contract is not None
         response = endpoint.output_annotation or endpoint.output_model
         if (
             endpoint.input_model is None
             or endpoint.output_model is None
-            or not isinstance(producer_contract.output, type)
-            or not issubclass(producer_contract.output, BaseModel)
-            or producer_contract.output is response
+            or any(
+                (producer := source_tools[index].contract) is None
+                or not isinstance(producer.output, type)
+                or not issubclass(producer.output, BaseModel)
+                or producer.output is response
+                for index in repeated_indices
+            )
             or terminal_contract.output is not response
             or sum(
                 tool.contract is not None and tool.contract.output is response
@@ -1265,7 +1270,7 @@ def _compile_endpoint(
             or bool(stage_indices and index in stage_indices)
             or checkpoint is not None,
             operation_identities=operation_identities,
-            repeated=index == repeated_index or checkpoint is not None,
+            repeated=index in repeated_indices or checkpoint is not None,
         )
         for index, tool in enumerate(source_tools)
     )
@@ -2173,10 +2178,8 @@ def _new_run(plan: _CompiledEndpoint, params: Mapping[str, Any]) -> _EndpointRun
         checkpoint_plan=plan.checkpoint,
         states=[
             _OperationState(
-                requires_closure=(
-                    plan.repeated_terminal is not None and index == plan.repeated_tool
-                )
+                requires_closure=(plan.repeated_terminal is not None and tool.repeated)
             )
-            for index, _ in enumerate(plan.tools)
+            for tool in plan.tools
         ],
     )

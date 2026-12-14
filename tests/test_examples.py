@@ -52,6 +52,7 @@ EXAMPLES = [
     ("25_repeated_branch_join/app.py", "/quote-inspection", "post"),
     ("26_closed_stage_choice/app.py", "/delivery-quote", "post"),
     ("27_direct_closed_stage_choice/app.py", "/direct-delivery-quote", "post"),
+    ("28_independent_repeat_stages/app.py", "/quote", "post"),
 ]
 
 
