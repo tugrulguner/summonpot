@@ -303,13 +303,15 @@ Version 0.17.0 also supports one producer-backed choice from a required operatio
 
 Version 0.18.0 supports [choosing directly from a final list field](examples/27_direct_closed_stage_choice/README.md) without a pass-through operation. A separate contract can [join two independent repeat stages](examples/28_independent_repeat_stages/README.md) in one resolved operation.
 
+Unreleased source also supports [two dependent bounded stages](examples/29_dependent_repeat_stages/README.md) when the second consumes a final field from the first.
+
 The remaining work in milestone 3 goes beyond these bounded contracts:
 
 - Broader feedback workflows, repeated consumers, arbitrary receipt-fed rounds and richer inspect/correct/verify graphs remain outside the checkpoint slice.
-- Selection from earlier invocations, aggregation across iterations, dependent or nested repeat stages and more than two stages remain unsupported.
+- Selection from earlier invocations, aggregation across iterations, nested repeat stages and more than two stages remain unsupported.
 - General graphs, cycles, parallel scheduling, durable execution/resumption, rollback, or distributed exactly-once effects.
 
-The new narrow contract addresses only `FromResult(..., invocation="final")` from one
+The original single-stage contract addresses only `FromResult(..., invocation="final")` from one
 closed repeated producer to its resolved suffix; see the [focused source contract](docs/repeated-stage-results.added.md). Minimum/maximum semantics enforce declared bounds against
 validated successes and starts respectively; retain reservations for failed, cancelled, or uncertain starts.
 Model retries cannot replay an effect. Every supported extension must preserve

@@ -53,6 +53,7 @@ EXAMPLES = [
     ("26_closed_stage_choice/app.py", "/delivery-quote", "post"),
     ("27_direct_closed_stage_choice/app.py", "/direct-delivery-quote", "post"),
     ("28_independent_repeat_stages/app.py", "/quote", "post"),
+    ("29_dependent_repeat_stages/app.py", "/shipping-quote", "post"),
 ]
 
 

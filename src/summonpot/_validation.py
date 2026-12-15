@@ -453,7 +453,7 @@ def _repeated_stage_indices(
     allow_branches: bool = True,
     allow_closed_choice: bool = True,
 ) -> tuple[int, ...] | None:
-    """Order one bounded stage or two independent stages feeding a resolved join."""
+    """Order one bounded stage or two bounded stages with a resolved terminal."""
     if len(tools) < 2:
         return None
     repeated = []
@@ -475,7 +475,7 @@ def _repeated_stage_indices(
             repeated.append(index)
         elif bounds.minimum != 1 or bounds.maximum != 1:
             return None
-    # Two stages must both feed the only other operation, never each other.
+    # Two stages still require exactly one resolved terminal.
     dual = len(repeated) == 2
     if dual and (len(tools) != 3 or not allow_branches):
         return None
@@ -500,6 +500,7 @@ def _repeated_stage_indices(
             parameter.name: parameter.annotation for parameter in tool.parameters
         }
         references = list(contract.after)
+        final_inputs: set[int] = set()
         for name, source in contract.bind.items():
             if type(source) is FromRequest:
                 saw_request = True
@@ -513,6 +514,7 @@ def _repeated_stage_indices(
                     if source.invocation != "final":
                         return None
                     final_sources.add(producer)
+                    final_inputs.add(producer)
                 elif source.invocation is not None:
                     return None
                 references.append(source.operation)
@@ -579,12 +581,14 @@ def _repeated_stage_indices(
                 return None
             predecessors[index].add(producer)
             successors[producer].add(index)
+        # An ordering edge alone cannot authorize a stage-to-stage dependency.
+        if dual and index in repeated and predecessors[index] != final_inputs:
+            return None
     if (
         not saw_request
         or final_sources != set(repeated)
         or decision_stages != set(repeated)
         or prefix_choices + closed_choices > 1
-        or (dual and any(predecessors[i] for i in repeated))
     ):
         return None
     if sum(not edges for edges in successors) != 1:

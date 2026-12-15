@@ -13,6 +13,17 @@ import pytest
 from summonpot.skills.content import SKILL_DESCRIPTION, SKILL_NAME, skill_body
 
 
+def test_skill_explains_dependent_repeat_stages():
+    section = (
+        skill_body()
+        .split("## Dependent repeat stages (unreleased)", 1)[1]
+        .split("\n## ", 1)[0]
+    )
+    assert 'FromResult(stock, "available", invocation="final")' in section
+    assert "shared request budget and deadline" in section
+    assert "`after` alone" in section
+
+
 def test_skill_ships_inside_the_package():
     assert skill_body().strip()
     assert SKILL_NAME == "summonpot"
