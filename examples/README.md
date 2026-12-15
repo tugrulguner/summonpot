@@ -389,6 +389,10 @@ A real integer quote calculation keeps the immutable discount default applicatio
 
 [Example 28](28_independent_repeat_stages/README.md) runs inventory and pricing inspections in sequence, then combines their final validated results in one quote.
 
+### 29. Check delivery against final stock (unreleased)
+
+[Example 29](29_dependent_repeat_stages/README.md) passes the final available quantity to every delivery check before quoting a shipment.
+
 ## What is intentionally not shown as shipped
 
 The examples do not claim these planned features exist:

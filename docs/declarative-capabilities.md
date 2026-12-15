@@ -159,6 +159,12 @@ previous supported behavior. Prefix effects may precede lazy provider-configurat
 there is no rollback, effect replay, durable cross-request resume, repeated-call support,
 general graph compiler or public selector. Historical release sections are unchanged.
 
+## Dependent repeat stages (unreleased)
+
+Bind a delivery check to `FromResult(stock, "available", invocation="final")` when every delivery attempt needs the closing inventory count. Inventory closes first, regardless of declaration order. An `after` alone cannot connect the stages. Version 0.18.0 only supports independent stages in this two-stage form.
+
+Use two required bounded stages, each with a direct string `Literal` choice, and one fully resolved `Exactly(1)` terminal. The terminal reads the second stage’s final result and may also read the first. Each stage keeps its own limits and previous result within a shared request budget and deadline. Failure stops later work without replay or fallback to earlier results. Cycles and nested stages remain unsupported.
+
 ## Version 0.18.0: direct final-field choices and independent stages
 
 When the closing result already contains the eligible list, use `AgentChoice(from_result=stage, final_field="offers")` on one required downstream operation. Keep the explicit projection when application logic must determine eligibility. Only the final validated list supplies candidates. A singleton skips selection; an empty list or more than 128 candidates fails before the consumer starts.
