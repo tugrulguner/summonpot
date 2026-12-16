@@ -303,7 +303,7 @@ Version 0.17.0 also supports one producer-backed choice from a required operatio
 
 Version 0.18.0 supports [choosing directly from a final list field](examples/27_direct_closed_stage_choice/README.md) without a pass-through operation. A separate contract can [join two independent repeat stages](examples/28_independent_repeat_stages/README.md) in one resolved operation.
 
-Unreleased source also supports [two dependent bounded stages](examples/29_dependent_repeat_stages/README.md) when the second consumes a final field from the first.
+Version 0.19.0 supports [two dependent bounded stages](examples/29_dependent_repeat_stages/README.md) when the second consumes a final field from the first.
 
 The remaining work in milestone 3 goes beyond these bounded contracts:
 

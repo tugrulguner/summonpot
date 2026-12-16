@@ -159,7 +159,9 @@ previous supported behavior. Prefix effects may precede lazy provider-configurat
 there is no rollback, effect replay, durable cross-request resume, repeated-call support,
 general graph compiler or public selector. Historical release sections are unchanged.
 
-## Dependent repeat stages (unreleased)
+<span id="dependent-repeat-stages-unreleased"></span>
+
+## Version 0.19.0: dependent repeat stages
 
 Bind a delivery check to `FromResult(stock, "available", invocation="final")` when every delivery attempt needs the closing inventory count. Inventory closes first, regardless of declaration order. An `after` alone cannot connect the stages. Version 0.18.0 only supports independent stages in this two-stage form.
 

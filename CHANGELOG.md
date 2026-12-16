@@ -10,6 +10,13 @@ release assembles them here — run `make changelog-draft` to preview them.
 
 <!-- towncrier release notes start -->
 
+## [0.19.0] - 2026-12-16
+
+### Added
+
+- Allow a bounded repeat stage to consume the final validated fields of another bounded stage before one resolved terminal operation.
+
+
 ## [0.18.0] - 2026-12-14
 
 ### Added
