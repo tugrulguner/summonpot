@@ -1,4 +1,4 @@
-"""Unreleased source: check delivery against the final inventory result."""
+"""Summonpot 0.19.0 and later: check delivery against the final inventory result."""
 
 from typing import Literal
 

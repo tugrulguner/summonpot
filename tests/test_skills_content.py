@@ -16,7 +16,7 @@ from summonpot.skills.content import SKILL_DESCRIPTION, SKILL_NAME, skill_body
 def test_skill_explains_dependent_repeat_stages():
     section = (
         skill_body()
-        .split("## Dependent repeat stages (unreleased)", 1)[1]
+        .split("## Version 0.19.0: dependent repeat stages", 1)[1]
         .split("\n## ", 1)[0]
     )
     assert 'FromResult(stock, "available", invocation="final")' in section

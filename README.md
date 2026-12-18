@@ -818,7 +818,7 @@ The [`examples/`](examples/) directory grows from one endpoint to a multi-file s
 | 26 | [`26_closed_stage_choice/`](examples/26_closed_stage_choice/) | Choose a delivery offer from a closed inspection stage (included from version 0.17.0) |
 | 27 | [`27_direct_closed_stage_choice/`](examples/27_direct_closed_stage_choice/) | Choose directly from the closing inspection’s eligible offers (version 0.18.0 and later) |
 | 28 | [`28_independent_repeat_stages/`](examples/28_independent_repeat_stages/) | Join independent inventory and pricing inspections (version 0.18.0 and later) |
-| 29 | [`29_dependent_repeat_stages/`](examples/29_dependent_repeat_stages/) | Check delivery against the final inventory result (unreleased) |
+| 29 | [`29_dependent_repeat_stages/`](examples/29_dependent_repeat_stages/) | Check delivery against the final inventory result (version 0.19.0 and later) |
 
 The [examples guide](examples/README.md) explains capability progression and release boundaries.
 
