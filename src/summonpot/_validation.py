@@ -475,13 +475,13 @@ def _repeated_stage_indices(
             repeated.append(index)
         elif bounds.minimum != 1 or bounds.maximum != 1:
             return None
-    # Two stages still require exactly one resolved terminal.
     dual = len(repeated) == 2
-    if dual and (len(tools) != 3 or not allow_branches):
+    if dual and not allow_branches:
         return None
     if not dual and len(repeated) != 1:
         return None
     final_sources: set[int] = set()
+    ordering_only_consumers: set[int] = set()
     decision_stages: set[int] = set()
     repeated_index = repeated[0]
     identities = {id(tool.contract): index for index, tool in enumerate(tools)}
@@ -500,7 +500,7 @@ def _repeated_stage_indices(
             parameter.name: parameter.annotation for parameter in tool.parameters
         }
         references = list(contract.after)
-        final_inputs: set[int] = set()
+        result_inputs: set[int] = set()
         for name, source in contract.bind.items():
             if type(source) is FromRequest:
                 saw_request = True
@@ -514,9 +514,9 @@ def _repeated_stage_indices(
                     if source.invocation != "final":
                         return None
                     final_sources.add(producer)
-                    final_inputs.add(producer)
                 elif source.invocation is not None:
                     return None
+                result_inputs.add(producer)
                 references.append(source.operation)
             elif type(source) is AgentChoice:
                 annotation = annotations.get(name)
@@ -581,9 +581,12 @@ def _repeated_stage_indices(
                 return None
             predecessors[index].add(producer)
             successors[producer].add(index)
-        # An ordering edge alone cannot authorize a stage-to-stage dependency.
-        if dual and index in repeated and predecessors[index] != final_inputs:
-            return None
+        if dual and predecessors[index] != result_inputs:
+            ordering_only_consumers.add(index)
+    # Keep terminal ordering constraints, but require data bindings on every
+    # upstream edge so a helper cannot turn `after` into a stage handoff.
+    if any(successors[index] for index in ordering_only_consumers):
+        return None
     if (
         not saw_request
         or final_sources != set(repeated)
