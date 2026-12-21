@@ -13,6 +13,18 @@ import pytest
 from summonpot.skills.content import SKILL_DESCRIPTION, SKILL_NAME, skill_body
 
 
+def test_skill_distinguishes_helper_results_from_closed_stage_results():
+    section = (
+        skill_body()
+        .split("## Deterministic helpers with two repeat stages (unreleased)", 1)[1]
+        .split("\n## ", 1)[0]
+    )
+    assert 'FromResult(stock, "available", invocation="final")' in section
+    assert 'FromResult(policy, "eligible")' in section
+    assert "`Exactly(1)`" in section
+    assert "`after` alone" in section
+
+
 def test_skill_explains_dependent_repeat_stages():
     section = (
         skill_body()

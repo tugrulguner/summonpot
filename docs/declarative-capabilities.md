@@ -159,6 +159,12 @@ previous supported behavior. Prefix effects may precede lazy provider-configurat
 there is no rollback, effect replay, durable cross-request resume, repeated-call support,
 general graph compiler or public selector. Historical release sections are unchanged.
 
+## Deterministic helpers with two repeat stages (unreleased)
+
+With two required bounded stages, fully resolved `Exactly(1)` operations can prepare inputs, transform results between stages or process independent branches before the final response. [Example 30](../examples/30_repeat_stage_helpers/README.md) applies a safety buffer once, not once per delivery attempt.
+
+Read repeated results with `invocation="final"` and single-call results without a qualifier. Every dependency before the terminal needs a result binding; `after` alone cannot connect the stages through a helper. Only the two repeated stages own choices. One resolved terminal returns the response.
+
 <span id="dependent-repeat-stages-unreleased"></span>
 
 ## Version 0.19.0: dependent repeat stages
