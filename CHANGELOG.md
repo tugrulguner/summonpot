@@ -10,6 +10,13 @@ release assembles them here — run `make changelog-draft` to preview them.
 
 <!-- towncrier release notes start -->
 
+## [0.20.0] - 2026-12-21
+
+### Added
+
+- Allow required single-call operations to prepare, transform and combine results around two bounded repeat stages using existing result bindings.
+
+
 ## [0.19.0] - 2026-12-18
 
 ### Added
