@@ -10,7 +10,7 @@ release assembles them here — run `make changelog-draft` to preview them.
 
 <!-- towncrier release notes start -->
 
-## [0.20.0] - 2026-12-21
+## [0.20.0] - 2026-12-22
 
 ### Added
 
