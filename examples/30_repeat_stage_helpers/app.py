@@ -1,4 +1,4 @@
-"""Unreleased source: apply a stock buffer once before checking delivery."""
+"""Apply a stock buffer once before checking delivery (Summonpot 0.20.0 or later)."""
 
 from typing import Literal
 

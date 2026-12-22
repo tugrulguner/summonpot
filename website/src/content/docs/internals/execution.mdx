@@ -18,7 +18,9 @@ Version 0.15.0 supports a narrow, fully resolved required `Exactly(1)` acyclic g
 
 Version 0.16.0 extends the required single-start graph to one or more producer-backed choices. The compiled order still drives every operation start; only ambiguous arguments on the current consumer reach the selector. The selector has no business-function tools, and the terminal operation still owns the response. See the [operation reference](/reference/operations/) for limits and admission requirements.
 
-## Deterministic helpers with two repeat stages (unreleased)
+<span id="deterministic-helpers-with-two-repeat-stages-unreleased"></span>
+
+## Version 0.20.0: deterministic helpers with two repeat stages
 
 Registration checks data dependencies rather than requiring three operations. Both bounded stages must supply validated final results. Required, fully resolved `Exactly(1)` helpers can read those fields or supply unqualified results of their own. Before the terminal, each ordering edge must also have a result binding from the same producer.
 

@@ -393,7 +393,7 @@ A real integer quote calculation keeps the immutable discount default applicatio
 
 [Example 29](29_dependent_repeat_stages/README.md) passes the final available quantity to every delivery check before quoting a shipment.
 
-### 30. Apply safety stock once (unreleased)
+### 30. Apply safety stock once (version 0.20.0 and later)
 
 [Example 30](30_repeat_stage_helpers/README.md) converts packs to units before inventory checks and subtracts a safety buffer from the final count before delivery checks.
 

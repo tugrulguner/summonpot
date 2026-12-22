@@ -305,7 +305,7 @@ Version 0.18.0 supports [choosing directly from a final list field](examples/27_
 
 Version 0.19.0 supports [two dependent bounded stages](examples/29_dependent_repeat_stages/README.md) when the second consumes a final field from the first.
 
-Unreleased source adds [deterministic helpers around two bounded stages](examples/30_repeat_stage_helpers/README.md). Required `Exactly(1)` operations can prepare inputs, transform a closed result before the next stage or combine results before the terminal response. The two-stage limit is unchanged.
+Version 0.20.0 adds [deterministic helpers around two bounded stages](examples/30_repeat_stage_helpers/README.md). Required `Exactly(1)` operations can prepare inputs, transform a closed result before the next stage or combine results before the terminal response. The two-stage limit is unchanged.
 
 The remaining work in milestone 3 goes beyond these bounded contracts:
 
