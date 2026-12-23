@@ -397,6 +397,10 @@ A real integer quote calculation keeps the immutable discount default applicatio
 
 [Example 30](30_repeat_stage_helpers/README.md) converts packs to units before inventory checks and subtracts a safety buffer from the final count before delivery checks.
 
+### 31. Quote a checkout across three bounded stages (unreleased)
+
+[Example 31](31_multiple_repeat_stages/README.md) checks inventory and delivery, calculates the subtotal once and tries payment options against that subtotal.
+
 ## What is intentionally not shown as shipped
 
 The examples do not claim these planned features exist:

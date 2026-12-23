@@ -305,12 +305,14 @@ Version 0.18.0 supports [choosing directly from a final list field](examples/27_
 
 Version 0.19.0 supports [two dependent bounded stages](examples/29_dependent_repeat_stages/README.md) when the second consumes a final field from the first.
 
-Version 0.20.0 adds [deterministic helpers around two bounded stages](examples/30_repeat_stage_helpers/README.md). Required `Exactly(1)` operations can prepare inputs, transform a closed result before the next stage or combine results before the terminal response. The two-stage limit is unchanged.
+Version 0.20.0 adds [deterministic helpers around two bounded stages](examples/30_repeat_stage_helpers/README.md). Required `Exactly(1)` operations can prepare inputs, transform a closed result before the next stage or combine results before the terminal response.
+
+Unreleased source removes the two-stage limit. [Example 31](examples/31_multiple_repeat_stages/README.md) checks inventory, delivery and payment options under one request budget and deadline. Each stage still needs finite call bounds.
 
 The remaining work in milestone 3 goes beyond these bounded contracts:
 
 - Broader feedback workflows, repeated consumers, arbitrary receipt-fed rounds and richer inspect/correct/verify graphs remain outside the checkpoint slice.
-- Selection from earlier invocations, aggregation across iterations, nested repeat stages and more than two stages remain unsupported.
+- Selection from earlier invocations, aggregation across iterations and nested repeat stages remain unsupported.
 - General graphs, cycles, parallel scheduling, durable execution/resumption, rollback, or distributed exactly-once effects.
 
 The original single-stage contract addresses only `FromResult(..., invocation="final")` from one

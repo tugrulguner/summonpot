@@ -18,6 +18,12 @@ Version 0.15.0 supports a narrow, fully resolved required `Exactly(1)` acyclic g
 
 Version 0.16.0 extends the required single-start graph to one or more producer-backed choices. The compiled order still drives every operation start; only ambiguous arguments on the current consumer reach the selector. The selector has no business-function tools, and the terminal operation still owns the response. See the [operation reference](/reference/operations/) for limits and admission requirements.
 
+## Multiple bounded stages (unreleased)
+
+Registration applies the same checks to three or more bounded stages as to two. Each repeated operation must supply a validated final result. Independent branches may feed a helper that supplies another stage. Execution follows dependencies, using declaration order to break ties. One stage closes before the next starts.
+
+Each stage tracks its own starts, validated successes and previous result. A failed later attempt cannot fall back to an earlier success. A retry of a model decision does not replay earlier application operations. All stages share one request budget and deadline, and only one resolved terminal supplies the response.
+
 <span id="deterministic-helpers-with-two-repeat-stages-unreleased"></span>
 
 ## Version 0.20.0: deterministic helpers with two repeat stages

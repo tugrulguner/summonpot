@@ -38,6 +38,12 @@ One nonterminal bounded repeated operation can run alongside fully resolved requ
 
 One downstream `AgentChoice(from_result=projection)` can select among options from a fully resolved required operation that reads the repeated stage via `FromResult(..., invocation="final")` and returns a typed candidate list. The projection cannot read earlier invocations. A singleton requires no additional model call; ambiguity uses the same request budget and deadline as the stage.
 
+## Multiple bounded stages (unreleased)
+
+An endpoint can now have more than two required repeat stages. For example, check inventory, try delivery options, calculate the subtotal once, then try payment methods. A van that fits 8 items at 100 cents each gives both payment checks the same 800-cent subtotal. The final quote uses the last validated payment option, not necessarily the cheapest.
+
+Give each stage finite call bounds and direct string `Literal` choices. Use `FromResult(shipping, "units", invocation="final")` for a closed stage and `FromResult(amount, "cents")` for the single-call subtotal. Before the one resolved terminal, every dependency needs a result binding. The request budget and deadline apply across all stages.
+
 <span id="deterministic-helpers-with-two-repeat-stages-unreleased"></span>
 
 ## Version 0.20.0: deterministic helpers with two repeat stages
