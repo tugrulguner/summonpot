@@ -1,7 +1,7 @@
 """Multi-frontier failures preserve the existing deadline and effect boundaries."""
 
 import asyncio
-import time
+import threading
 
 import pytest
 from test_multiple_choice_adversarial import Input, Item, Result, scripted, staged_chain
@@ -45,6 +45,9 @@ def test_later_producer_deadline_never_starts_next_consumer_or_model(
     monkeypatch, synchronous, multi
 ):
     events, runs = [], []
+    release_worker = threading.Event()
+    loop: asyncio.AbstractEventLoop
+    deadline: asyncio.Timeout
 
     def first(query: str) -> list[Item]:
         events.append("first")
@@ -54,13 +57,15 @@ def test_later_producer_deadline_never_starts_next_consumer_or_model(
 
     async def async_later(item: Item) -> list[Item]:
         events.append("later-start")
-        await asyncio.sleep(0.08)
+        deadline.reschedule(loop.time())
+        await asyncio.Event().wait()
         events.append("later-end")
         return [item, Item(key="extra")] if multi else [item]
 
     def sync_later(item: Item) -> list[Item]:
         events.append("later-start")
-        time.sleep(0.08)
+        loop.call_soon_threadsafe(deadline.reschedule, loop.time())
+        assert release_worker.wait(timeout=10)
         events.append("later-end")
         return [item, Item(key="extra")] if multi else [item]
 
@@ -104,15 +109,33 @@ def test_later_producer_deadline_never_starts_next_consumer_or_model(
     monkeypatch.setattr(Runtime, "_agent_for", forbidden)
 
     async def check():
-        with pytest.raises(TimeoutError):
-            await Runtime(timeout=0.02).call(app.endpoints[0], {"query": "q"})
-        await asyncio.sleep(0.1)
+        nonlocal loop, deadline
+        loop = asyncio.get_running_loop()
+        # Expire the real request timeout only once the later producer is in flight.
+        # The initial delay is a watchdog, not a race against thread startup.
+        deadline = asyncio.timeout(10)
+
+        def request_timeout(delay):
+            assert delay == 10
+            return deadline
+
+        with monkeypatch.context() as patch:
+            patch.setattr(asyncio, "timeout", request_timeout)
+            try:
+                with pytest.raises(TimeoutError):
+                    await Runtime(timeout=10).call(app.endpoints[0], {"query": "q"})
+                assert deadline.expired()
+                assert events == ["first", "later-start"]
+            finally:
+                # asyncio.run joins the default executor before the final assertions.
+                release_worker.set()
 
     asyncio.run(check())
     assert events[:2] == ["first", "later-start"]
     assert "finish" not in events
     assert ("later-end" in events) is synchronous
     assert runs[0].states[1].started == 1
+    assert runs[0].states[1].succeeded == 0
     assert runs[0].states[1].outcome == "outcome_unknown"
     assert runs[0].states[2].started == 0
 
