@@ -13,6 +13,18 @@ import pytest
 from summonpot.skills.content import SKILL_DESCRIPTION, SKILL_NAME, skill_body
 
 
+def test_skill_explains_multiple_bounded_stages():
+    section = (
+        skill_body()
+        .split("## Multiple bounded stages (unreleased)", 1)[1]
+        .split("\n## ", 1)[0]
+    )
+    assert 'invocation="final"' in section
+    assert "declaration order" in section
+    assert "request budget and deadline" in section
+    assert "one resolved terminal" in section
+
+
 def test_skill_distinguishes_helper_results_from_closed_stage_results():
     section = (
         skill_body()

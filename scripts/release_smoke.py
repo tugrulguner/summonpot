@@ -233,6 +233,12 @@ CASES = (
         },
     ),
     ExampleCase(
+        "31_multiple_repeat_stages/app.py",
+        "POST",
+        "/checkout-quote",
+        {"units": 10, "local": 3, "regional": 8, "unit_cents": 100},
+    ),
+    ExampleCase(
         "30_repeat_stage_helpers/app.py",
         "POST",
         "/eligible-shipping-quote",
@@ -447,9 +453,11 @@ def choose(messages,info):
     assert len(info.output_tools)==1
     prompts=[p.content for m in messages if isinstance(m,ModelRequest) for p in m.parts if isinstance(p,UserPromptPart) and isinstance(p.content,str)]
     properties=set(info.output_tools[0].parameters_json_schema['properties'])
-    if {source.parent.name in ("28_independent_repeat_stages", "29_dependent_repeat_stages", "30_repeat_stage_helpers")!r}:
+    if {source.parent.name in ("28_independent_repeat_stages", "29_dependent_repeat_stages", "30_repeat_stage_helpers", "31_multiple_repeat_stages")!r}:
         prompt=json.loads(prompts[0])
-        action={{'inventory':('local','regional'),'pricing':('base','volume',None),'delivery':('bike','van')}}[prompt['operation']][prompt['starts']]
+        actions={{'inventory':('local','regional'),'pricing':('base','volume',None),
+                 'delivery':('bike','van'),'payment':('card','transfer')}}
+        action=actions[prompt['operation']][prompt['starts']]
         payload={{'decision':'finish'}} if action is None else {{'decision':'invoke','argument_0':action}}
     elif properties=={{'decision_slot_0'}} and {(source.parent.name in ("26_closed_stage_choice", "27_direct_closed_stage_choice"))!r}:
         domain=json.loads(prompts[0].splitlines()[-1])['decision_slot_0']
@@ -660,6 +668,7 @@ def _verify_case(
         "28_independent_repeat_stages/app.py",
         "29_dependent_repeat_stages/app.py",
         "30_repeat_stage_helpers/app.py",
+        "31_multiple_repeat_stages/app.py",
     }:
         served_source = _bounded_audit_smoke_wrapper(source, workdir)
     elif case.source == "05_bounded_runtime.py" or (
@@ -792,6 +801,13 @@ def _verify_case(
             }
         if case.source == "28_independent_repeat_stages/app.py":
             assert response_body == {"can_fulfill": True, "total_cents": 4500}
+        if case.source == "31_multiple_repeat_stages/app.py":
+            assert response_body == {
+                "units": 8,
+                "service": "van",
+                "method": "transfer",
+                "total_cents": 800,
+            }
         if case.source == "30_repeat_stage_helpers/app.py":
             assert response_body == {
                 "service": "van",

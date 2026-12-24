@@ -453,7 +453,7 @@ def _repeated_stage_indices(
     allow_branches: bool = True,
     allow_closed_choice: bool = True,
 ) -> tuple[int, ...] | None:
-    """Order one bounded stage or two bounded stages with a resolved terminal."""
+    """Order bounded stages and their helpers before one resolved terminal."""
     if len(tools) < 2:
         return None
     repeated = []
@@ -475,10 +475,8 @@ def _repeated_stage_indices(
             repeated.append(index)
         elif bounds.minimum != 1 or bounds.maximum != 1:
             return None
-    dual = len(repeated) == 2
-    if dual and not allow_branches:
-        return None
-    if not dual and len(repeated) != 1:
+    multiple = len(repeated) > 1
+    if not repeated or (multiple and not allow_branches):
         return None
     final_sources: set[int] = set()
     ordering_only_consumers: set[int] = set()
@@ -530,7 +528,7 @@ def _repeated_stage_indices(
                     ):
                         return None
                     decision_stages.add(index)
-                elif dual:
+                elif multiple:
                     return None
                 elif source.from_result is not None:
                     item = _producer_choice_type(_choice_collection_type(source))
@@ -581,7 +579,7 @@ def _repeated_stage_indices(
                 return None
             predecessors[index].add(producer)
             successors[producer].add(index)
-        if dual and predecessors[index] != result_inputs:
+        if multiple and predecessors[index] != result_inputs:
             ordering_only_consumers.add(index)
     # Keep terminal ordering constraints, but require data bindings on every
     # upstream edge so a helper cannot turn `after` into a stage handoff.
