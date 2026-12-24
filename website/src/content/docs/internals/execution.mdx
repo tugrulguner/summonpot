@@ -18,7 +18,9 @@ Version 0.15.0 supports a narrow, fully resolved required `Exactly(1)` acyclic g
 
 Version 0.16.0 extends the required single-start graph to one or more producer-backed choices. The compiled order still drives every operation start; only ambiguous arguments on the current consumer reach the selector. The selector has no business-function tools, and the terminal operation still owns the response. See the [operation reference](/reference/operations/) for limits and admission requirements.
 
-## Multiple bounded stages (unreleased)
+<span id="multiple-bounded-stages-unreleased"></span>
+
+## Version 0.21.0: multiple bounded stages
 
 Registration applies the same checks to three or more bounded stages as to two. Each repeated operation must supply a validated final result. Independent branches may feed a helper that supplies another stage. Execution follows dependencies, using declaration order to break ties. One stage closes before the next starts.
 

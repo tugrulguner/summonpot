@@ -159,7 +159,9 @@ previous supported behavior. Prefix effects may precede lazy provider-configurat
 there is no rollback, effect replay, durable cross-request resume, repeated-call support,
 general graph compiler or public selector. Historical release sections are unchanged.
 
-## Multiple bounded stages (unreleased)
+<span id="multiple-bounded-stages-unreleased"></span>
+
+## Version 0.21.0: multiple bounded stages
 
 [Example 31](../examples/31_multiple_repeat_stages/README.md) uses three `Required` stages with `Between(1, 2)` each. Delivery reads the final inventory count. A single-call operation calculates the subtotal from the closing delivery result. Payment checks read the subtotal, and the terminal combines final delivery and payment fields.
 

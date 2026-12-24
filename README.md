@@ -820,7 +820,7 @@ The [`examples/`](examples/) directory grows from one endpoint to a multi-file s
 | 28 | [`28_independent_repeat_stages/`](examples/28_independent_repeat_stages/) | Join independent inventory and pricing inspections (version 0.18.0 and later) |
 | 29 | [`29_dependent_repeat_stages/`](examples/29_dependent_repeat_stages/) | Check delivery against the final inventory result (version 0.19.0 and later) |
 | 30 | [`30_repeat_stage_helpers/`](examples/30_repeat_stage_helpers/) | Apply a stock buffer once between two bounded checks (version 0.20.0 and later) |
-| 31 | [`31_multiple_repeat_stages/`](examples/31_multiple_repeat_stages/) | Quote a checkout across inventory, delivery and payment checks (unreleased) |
+| 31 | [`31_multiple_repeat_stages/`](examples/31_multiple_repeat_stages/) | Quote a checkout across inventory, delivery and payment checks (version 0.21.0 and later) |
 
 The [examples guide](examples/README.md) explains capability progression and release boundaries.
 

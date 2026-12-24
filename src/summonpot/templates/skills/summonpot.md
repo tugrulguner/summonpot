@@ -59,7 +59,9 @@ Version 0.17.0 admits a single bounded required repeated stage among fully resol
 
 From version 0.17.0, a fully resolved required `Exactly(1)` operation can read `FromResult(stage, "field", invocation="final")` and return `list[Candidate]` for one downstream `AgentChoice(from_result=projection)`. Only the closed invocation feeds the projection; earlier results do not authorize candidates. The stage and suffix share one request budget and deadline. A singleton needs no additional model call. Do not mix this suffix choice with a producer-backed prefix choice or bind a choice directly to the repeated operation.
 
-## Multiple bounded stages (unreleased)
+<span id="multiple-bounded-stages-unreleased"></span>
+
+## Version 0.21.0: multiple bounded stages
 
 For three or more required stages, use the same finite call bounds and direct string `Literal` choices as for two. Read each repeated producer with `invocation="final"`. Bind single-call results without an invocation selector. Use data bindings for every dependency before one resolved terminal; `after` alone is insufficient.
 

@@ -16,7 +16,7 @@ from summonpot.skills.content import SKILL_DESCRIPTION, SKILL_NAME, skill_body
 def test_skill_explains_multiple_bounded_stages():
     section = (
         skill_body()
-        .split("## Multiple bounded stages (unreleased)", 1)[1]
+        .split("## Version 0.21.0: multiple bounded stages", 1)[1]
         .split("\n## ", 1)[0]
     )
     assert 'invocation="final"' in section

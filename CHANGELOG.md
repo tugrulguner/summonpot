@@ -10,6 +10,13 @@ release assembles them here — run `make changelog-draft` to preview them.
 
 <!-- towncrier release notes start -->
 
+## [0.21.0] - 2026-12-24
+
+### Added
+
+- Allow more than two bounded repeat stages in one endpoint, with independent call limits and one shared request budget and deadline.
+
+
 ## [0.20.0] - 2026-12-22
 
 ### Added
