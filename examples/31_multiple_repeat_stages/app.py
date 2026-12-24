@@ -1,4 +1,4 @@
-"""Quote inventory, delivery and payment options (unreleased source)."""
+"""Quote inventory, delivery and payment options (Summonpot 0.21.0 or later)."""
 
 from typing import Literal
 

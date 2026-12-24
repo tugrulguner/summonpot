@@ -1,6 +1,6 @@
 # 31. Quote a checkout across three bounded stages
 
-Unreleased source only. Configure a model and run `uv run summonpot serve examples/31_multiple_repeat_stages/app.py` from the repository root. In another terminal:
+Requires Summonpot 0.21.0 or later. Configure a model and run `uv run summonpot serve examples/31_multiple_repeat_stages/app.py` from the repository root. In another terminal:
 
 ```sh
 curl -X POST http://127.0.0.1:8000/checkout-quote -H 'Content-Type: application/json' -d '{"units":10,"local":3,"regional":8,"unit_cents":100}'

@@ -38,7 +38,9 @@ One nonterminal bounded repeated operation can run alongside fully resolved requ
 
 One downstream `AgentChoice(from_result=projection)` can select among options from a fully resolved required operation that reads the repeated stage via `FromResult(..., invocation="final")` and returns a typed candidate list. The projection cannot read earlier invocations. A singleton requires no additional model call; ambiguity uses the same request budget and deadline as the stage.
 
-## Multiple bounded stages (unreleased)
+<span id="multiple-bounded-stages-unreleased"></span>
+
+## Version 0.21.0: multiple bounded stages
 
 An endpoint can now have more than two required repeat stages. For example, check inventory, try delivery options, calculate the subtotal once, then try payment methods. A van that fits 8 items at 100 cents each gives both payment checks the same 800-cent subtotal. The final quote uses the last validated payment option, not necessarily the cheapest.
 

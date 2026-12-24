@@ -307,7 +307,7 @@ Version 0.19.0 supports [two dependent bounded stages](examples/29_dependent_rep
 
 Version 0.20.0 adds [deterministic helpers around two bounded stages](examples/30_repeat_stage_helpers/README.md). Required `Exactly(1)` operations can prepare inputs, transform a closed result before the next stage or combine results before the terminal response.
 
-Unreleased source removes the two-stage limit. [Example 31](examples/31_multiple_repeat_stages/README.md) checks inventory, delivery and payment options under one request budget and deadline. Each stage still needs finite call bounds.
+Version 0.21.0 removes the two-stage limit. [Example 31](examples/31_multiple_repeat_stages/README.md) checks inventory, delivery and payment options under one request budget and deadline. Each stage still needs finite call bounds.
 
 The remaining work in milestone 3 goes beyond these bounded contracts:
 
