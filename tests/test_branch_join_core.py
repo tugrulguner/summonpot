@@ -146,6 +146,18 @@ def forbid_provider(monkeypatch):
     monkeypatch.setattr(Runtime, "_agent_for", forbidden)
 
 
+def test_branch_compilation_inspects_each_operation_once():
+    import inspect
+    from unittest.mock import patch
+
+    endpoint = graph([]).endpoints[0]
+    with patch("summonpot._validation.inspect", wraps=inspect) as reflection:
+        _compile_endpoint(endpoint)
+
+    operations = [call.args[0] for call in reflection.signature.call_args_list]
+    assert len(operations) == len(set(operations)) == 4
+
+
 @pytest.mark.parametrize("reverse", [False, True])
 def test_four_operations_control_edges_stable_order_and_provenance(reverse):
     events = []

@@ -28,13 +28,11 @@ from summonpot._output_validation import (
     _reject_ambiguous_object_namespaces,
 )
 from summonpot._validation import (
-    _chain_contract_tool_indices,
     _enforced_contract_tool_index,
     _has_final_field_choice,
-    _producer_choice_graph_tool_indices,
     _repeated_contract_tool_index,
     _repeated_stage_indices,
-    _resolved_graph_tool_indices,
+    _single_start_schedule,
 )
 from summonpot.contracts import AgentChoice, FromContext, FromRequest, FromResult
 from summonpot.models import EndpointDef, ParamDef, ToolDef
@@ -1194,22 +1192,20 @@ def _compile_endpoint(
             raise TypeError(
                 "Repeated execution requires Pydantic request/response models and exact full response annotation."
             )
-    chain_indices = _chain_contract_tool_indices(source_tools)
+    schedule = _single_start_schedule(source_tools)
+    chain_indices = schedule.order if schedule is not None else None
     producer_choice_graph = False
-    if chain_indices is None:
-        chain_indices = _resolved_graph_tool_indices(source_tools)
-        if chain_indices is not None and (
+    if schedule is not None and schedule.branched:
+        producer_choice_graph = schedule.has_choices
+        if not producer_choice_graph and (
             not allow_direct
             or endpoint.output_model is None
-            or _direct_chain_order(endpoint, source_tools, chain_indices) is None
+            or _direct_chain_order(endpoint, source_tools, schedule.order) is None
         ):
             raise TypeError(
                 "Resolved graphs require direct execution, Pydantic request/response "
                 "models and at least one FromRequest binding."
             )
-    if chain_indices is None:
-        chain_indices = _producer_choice_graph_tool_indices(source_tools)
-        producer_choice_graph = chain_indices is not None
         if producer_choice_graph and (
             not allow_direct
             or endpoint.input_model is None
