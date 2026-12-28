@@ -16,12 +16,14 @@ from __future__ import annotations
 import inspect
 from collections.abc import Mapping, Sequence
 from functools import reduce
+from heapq import heappop, heappush
 from operator import or_
 from types import UnionType
 from typing import (
     Annotated,
     Any,
     Literal,
+    NamedTuple,
     TypeVar,
     Union,
     get_args,
@@ -592,56 +594,62 @@ def _repeated_stage_indices(
         or prefix_choices + closed_choices > 1
     ):
         return None
-    if sum(not edges for edges in successors) != 1:
+    schedule = _dependency_order(predecessors, successors)
+    if schedule is None:
         return None
-    remaining = set(range(len(tools)))
-    order = []
-    while remaining:
-        ready = [index for index in sorted(remaining) if not predecessors[index]]
-        # The legacy prefix-choice composition remains strictly linear.
-        if not ready or (len(ready) > 1 and (not allow_branches or prefix_choices)):
-            return None
-        current = ready[0]
-        remaining.remove(current)
-        order.append(current)
-        for successor in successors[current]:
-            predecessors[successor].discard(current)
+    order, branched = schedule
+    if branched and (not allow_branches or prefix_choices):
+        return None
     if prefix_consumer is not None and order.index(prefix_consumer) > order.index(
         repeated_index
     ):
         return None
-    return tuple(order)
+    return order
+
+
+def _dependency_order(
+    predecessors: list[set[int]], successors: list[set[int]]
+) -> tuple[tuple[int, ...], bool] | None:
+    """Choose the earliest declared ready operation and require one terminal."""
+    if sum(not edges for edges in successors) != 1:
+        return None
+    pending = [len(edges) for edges in predecessors]
+    ready = [i for i, count in enumerate(pending) if not count]
+    order: list[int] = []
+    branched = False
+    while ready:
+        branched |= len(ready) > 1
+        current = heappop(ready)
+        order.append(current)
+        for successor in successors[current]:
+            pending[successor] -= 1
+            if not pending[successor]:
+                heappush(ready, successor)
+    if len(order) != len(pending):
+        return None
+    return tuple(order), branched
+
+
+class _Schedule(NamedTuple):
+    order: tuple[int, ...]
+    branched: bool
+    has_choices: bool
 
 
 def _chain_contract_tool_indices(tools: Sequence[Any]) -> tuple[int, ...] | None:
     """Identify a totally ordered required Exactly(1) chain, in execution order."""
-    return _ordered_contract_tool_indices(tools, allow_branches=False)
+    plan = _single_start_schedule(tools)
+    return plan.order if plan is not None and not plan.branched else None
 
 
 def _resolved_graph_tool_indices(tools: Sequence[Any]) -> tuple[int, ...] | None:
     """Identify a resolved single-sink graph in stable declaration-priority order."""
-    return _ordered_contract_tool_indices(tools, allow_branches=True)
+    plan = _single_start_schedule(tools)
+    return plan.order if plan is not None and not plan.has_choices else None
 
 
-def _producer_choice_graph_tool_indices(tools: Sequence[Any]) -> tuple[int, ...] | None:
-    """Identify a required DAG with one or more producer-backed choices."""
-    order = _ordered_contract_tool_indices(
-        tools, allow_branches=True, allow_producer_choices=True
-    )
-    if order is None:
-        return None
-    choices = [
-        source
-        for tool in tools
-        for source in tool.contract.bind.values()
-        if type(source) is AgentChoice
-    ]
-    return order if choices else None
-
-
-def _ordered_contract_tool_indices(
-    tools: Sequence[Any], *, allow_branches: bool, allow_producer_choices: bool = False
-) -> tuple[int, ...] | None:
+def _single_start_schedule(tools: Sequence[Any]) -> _Schedule | None:
+    has_choices = False
     if len(tools) < 2:
         return None
     contracts = []
@@ -657,18 +665,9 @@ def _ordered_contract_tool_indices(
             or tool.bounds.maximum != 1
         ):
             return None
-        if not all(
-            type(source) in (FromRequest, FromResult, FromContext)
-            or (
-                (not allow_branches or allow_producer_choices)
-                and type(source) is AgentChoice
-                and source.from_result is not None
-            )
-            for source in contract.bind.values()
-        ):
-            return None
         for source in contract.bind.values():
             if type(source) is AgentChoice:
+                has_choices = True
                 if source.from_result is None or source.final_field is not None:
                     return None
                 item = _producer_choice_type(source.from_result.output)
@@ -676,6 +675,8 @@ def _ordered_contract_tool_indices(
                     source.item_type is not None and source.item_type is not item
                 ):
                     return None
+            elif type(source) not in (FromRequest, FromResult, FromContext):
+                return None
         signature = inspect.signature(contract.operation)
         for name, parameter in signature.parameters.items():
             if (
@@ -706,24 +707,8 @@ def _ordered_contract_tool_indices(
             predecessors[index].add(producer)
             successors[producer].add(index)
 
-    # A finite DAG with one sink has a path from every vertex to that sink.
-    # Check this separately so disconnected components cannot become an order.
-    if sum(not edges for edges in successors) != 1:
-        return None
-    # Preserve unique readiness for chains, especially producer-backed choices.
-    # Resolved graphs use declaration order among the currently ready vertices.
-    remaining = set(range(len(tools)))
-    order: list[int] = []
-    while remaining:
-        ready = [index for index in sorted(remaining) if not predecessors[index]]
-        if not ready or (not allow_branches and len(ready) != 1):
-            return None
-        current = ready[0]
-        remaining.remove(current)
-        order.append(current)
-        for successor in successors[current]:
-            predecessors[successor].discard(current)
-    return tuple(order)
+    schedule = _dependency_order(predecessors, successors)
+    return _Schedule(*schedule, has_choices) if schedule is not None else None
 
 
 def _producer_choice_type(output: Any) -> Any | None:
@@ -769,11 +754,8 @@ def _validate_runtime_admission(*, endpoint: str, tools: list[Any]) -> None:
         return
     enforced = _enforced_contract_tool_index(tools)
     repeated = _repeated_contract_tool_index(tools)
-    chain = (
-        _chain_contract_tool_indices(tools)
-        or _resolved_graph_tool_indices(tools)
-        or _producer_choice_graph_tool_indices(tools)
-    )
+    schedule = _single_start_schedule(tools)
+    chain = schedule.order if schedule is not None else None
     stage = _repeated_stage_indices(tools)
     if final_field_choice and stage is None:
         raise TypeError(
