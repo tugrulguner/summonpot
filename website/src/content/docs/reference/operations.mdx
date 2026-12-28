@@ -38,6 +38,12 @@ One nonterminal bounded repeated operation can run alongside fully resolved requ
 
 One downstream `AgentChoice(from_result=projection)` can select among options from a fully resolved required operation that reads the repeated stage via `FromResult(..., invocation="final")` and returns a typed candidate list. The projection cannot read earlier invocations. A singleton requires no additional model call; ambiguity uses the same request budget and deadline as the stage.
 
+## Unreleased: choices across ordered repeat stages
+
+With two or more bounded stages in a unique dependency order, a single-call operation can choose a supplier from `AgentChoice(from_result=catalog)` before the first stage. After a stage closes, another single-call operation can use `AgentChoice(from_result=rates, final_field="services")` to select delivery from its last validated quote. Only that list supplies candidates, not earlier quotes or the whole result.
+
+Use at most one prefix choice and one direct list choice per repeated producer. A singleton needs no selection call. An unavailable domain stops execution before its consumer. All stages and choices share one request budget and deadline. Keep data bindings between operations: `after` alone cannot supply candidates. This does not extend branched plans or change single-stage rules.
+
 <span id="multiple-bounded-stages-unreleased"></span>
 
 ## Version 0.21.0: multiple bounded stages

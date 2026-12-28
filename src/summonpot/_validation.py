@@ -492,6 +492,7 @@ def _repeated_stage_indices(
     saw_request = False
     prefix_choices = 0
     closed_choices = 0
+    selected_stages: set[int] = set()
     prefix_consumer = None
     for index, tool in enumerate(tools):
         contract = tool.contract
@@ -530,8 +531,6 @@ def _repeated_stage_indices(
                     ):
                         return None
                     decision_stages.add(index)
-                elif multiple:
-                    return None
                 elif source.from_result is not None:
                     item = _producer_choice_type(_choice_collection_type(source))
                     if item is None or (
@@ -539,13 +538,27 @@ def _repeated_stage_indices(
                     ):
                         return None
                     if source.final_field is not None:
+                        producer = identities.get(id(source.from_result))
                         if (
                             not allow_closed_choice
-                            or source.from_result is not tools[repeated_index].contract
+                            or producer is None
+                            or producer not in repeated
+                            or producer in selected_stages
                         ):
                             return None
+                        selected_stages.add(producer)
+                        result_inputs.add(producer)
                         closed_choices += 1
-                        final_sources.add(repeated_index)
+                        final_sources.add(producer)
+                    elif multiple:
+                        if prefix_consumer is not None:
+                            return None
+                        producer = identities.get(id(source.from_result))
+                        if producer is None or producer in repeated:
+                            return None
+                        result_inputs.add(producer)
+                        prefix_choices += 1
+                        prefix_consumer = index
                     elif any(
                         type(binding) is FromResult
                         and binding.operation is tools[repeated_index].contract
@@ -591,17 +604,19 @@ def _repeated_stage_indices(
         not saw_request
         or final_sources != set(repeated)
         or decision_stages != set(repeated)
-        or prefix_choices + closed_choices > 1
+        or (not multiple and prefix_choices + closed_choices > 1)
     ):
         return None
     schedule = _dependency_order(predecessors, successors)
     if schedule is None:
         return None
     order, branched = schedule
-    if branched and (not allow_branches or prefix_choices):
+    if branched and (
+        not allow_branches or prefix_choices or (multiple and closed_choices)
+    ):
         return None
-    if prefix_consumer is not None and order.index(prefix_consumer) > order.index(
-        repeated_index
+    if prefix_consumer is not None and any(
+        stage in final_sources for stage in order[: order.index(prefix_consumer)]
     ):
         return None
     return order

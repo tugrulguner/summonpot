@@ -13,6 +13,18 @@ import pytest
 from summonpot.skills.content import SKILL_DESCRIPTION, SKILL_NAME, skill_body
 
 
+def test_skill_limits_choices_across_repeat_stages():
+    section = (
+        skill_body()
+        .split("choices across ordered repeat stages", 1)[1]
+        .split("\n## ", 1)[0]
+    )
+    assert "unique dependency order" in section
+    assert 'final_field="services"' in section
+    assert "one direct list choice per repeated producer" in section
+    assert "one request budget and deadline" in section
+
+
 def test_skill_explains_multiple_bounded_stages():
     section = (
         skill_body()

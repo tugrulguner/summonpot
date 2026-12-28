@@ -401,6 +401,10 @@ A real integer quote calculation keeps the immutable discount default applicatio
 
 [Example 31](31_multiple_repeat_stages/README.md) checks inventory and delivery, calculates the subtotal once and tries payment options against that subtotal.
 
+### 32. Choose a supplier and delivery service (unreleased)
+
+[Example 32](32_multi_stage_choices/README.md) selects a supplier before trying rates, then chooses a service from the final quote before checking delivery windows.
+
 ## What is intentionally not shown as shipped
 
 The examples do not claim these planned features exist:
