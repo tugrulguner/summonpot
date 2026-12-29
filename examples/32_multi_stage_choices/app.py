@@ -1,4 +1,4 @@
-"""Compare supplier quotes and delivery windows (unreleased source)."""
+"""Compare supplier quotes and delivery windows (Summonpot 0.22.0 or later)."""
 
 from typing import Literal
 

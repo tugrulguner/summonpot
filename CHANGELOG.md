@@ -10,6 +10,17 @@ release assembles them here — run `make changelog-draft` to preview them.
 
 <!-- towncrier release notes start -->
 
+## [0.22.0] - 2026-12-29
+
+### Added
+
+- Allow a supplier-style choice before multiple ordered bounded stages and a choice from each stage’s final validated list using existing `AgentChoice` bindings.
+
+### Changed
+
+- Simplify endpoint compilation by sharing dependency ordering across required operations and bounded repeat stages, preserving declaration order among ready operations.
+
+
 ## [0.21.0] - 2026-12-24
 
 ### Added
