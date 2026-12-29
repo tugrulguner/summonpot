@@ -16,7 +16,7 @@ from summonpot.skills.content import SKILL_DESCRIPTION, SKILL_NAME, skill_body
 def test_skill_limits_choices_across_repeat_stages():
     section = (
         skill_body()
-        .split("choices across ordered repeat stages", 1)[1]
+        .split("## Version 0.22.0: choices across ordered repeat stages", 1)[1]
         .split("\n## ", 1)[0]
     )
     assert "unique dependency order" in section
