@@ -8,11 +8,11 @@ test:
 	uv run pytest tests/ -v
 
 lint:
-	uv run ruff check src/ tests/ examples/ scripts/
-	uv run ruff format --check src/ tests/ examples/ scripts/
+	uv run --locked ruff check src/ tests/ examples/ scripts/
+	uv run --locked ruff format --check src/ tests/ examples/ scripts/
 
 typecheck:
-	uv run pyright src/ tests/ examples/ scripts/
+	uv run --locked pyright src/ tests/ examples/ scripts/
 
 format:
 	uv run ruff check --fix src/ tests/ examples/ scripts/

@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import os
 import re
+import shutil
+import subprocess
 import tomllib
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,8 +60,7 @@ def test_local_setup_and_ci_require_an_up_to_date_lockfile() -> None:
     makefile = _text(MAKEFILE)
     assert f"install:\n\t{locked_sync}\n" in makefile
     assert f"test:\n\t{locked_sync} --reinstall-package summonpot\n" in makefile
-    # An earlier uv run could silently update the lockfile before test checks it.
-    assert re.search(r"^check: +install\b", makefile, re.MULTILINE)
+    assert "check: install lint typecheck test" in makefile.splitlines()
 
     setup = _text(CONTRIBUTING).split("## Development setup", 1)[1].split("## ", 1)[0]
     assert re.findall(r"^uv sync .*", setup, re.MULTILINE) == [locked_sync]
@@ -66,6 +69,30 @@ def test_local_setup_and_ci_require_an_up_to_date_lockfile() -> None:
     for job in ("lint", "typecheck", "test"):
         commands = [step.get("run", "") for step in jobs[job]["steps"]]
         assert [cmd for cmd in commands if cmd.startswith("uv sync ")] == [locked_sync]
+
+
+def test_make_keep_going_rejects_lockfile_drift(tmp_path: Path) -> None:
+    if not shutil.which("make") or not shutil.which("uv"):
+        pytest.skip("requires make and uv")
+
+    # Exercise the real recipes offline without installing project dependencies.
+    shutil.copy(MAKEFILE, tmp_path)
+    env = {**os.environ, "UV_OFFLINE": "1", "UV_PROJECT_ENVIRONMENT": ".venv"}
+    project = tmp_path / "pyproject.toml"
+    metadata = '[project]\nname = "summonpot"\nversion = "1.0.0"\n'
+    project.write_text(metadata, encoding="utf-8")
+    subprocess.run(["uv", "lock"], cwd=tmp_path, env=env, check=True)
+    lockfile = tmp_path / "uv.lock"
+    before = lockfile.read_bytes()
+    project.write_text(metadata.replace("1.0.0", "2.0.0"), encoding="utf-8")
+
+    # With -k, lint and typecheck still run after the locked install fails.
+    result = subprocess.run(
+        ["make", "-k", "check"], cwd=tmp_path, env=env, capture_output=True
+    )
+    assert result.returncode != 0
+    assert b"--locked" in result.stderr
+    assert lockfile.read_bytes() == before
 
 
 def test_issue_forms_define_the_shared_contribution_contract() -> None:
