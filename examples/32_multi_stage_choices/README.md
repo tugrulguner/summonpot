@@ -1,6 +1,6 @@
 # Select a supplier and a delivery service
 
-Unreleased source only. From the repository root with a configured model:
+Requires Summonpot 0.22.0 or later. From the repository root with a configured model:
 
 ```sh
 uv run --locked --all-extras python examples/32_multi_stage_choices/app.py
