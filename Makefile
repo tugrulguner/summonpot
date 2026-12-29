@@ -1,10 +1,10 @@
 .PHONY: install test lint format typecheck check changelog-draft changelog build clean
 
 install:
-	uv sync --all-extras
+	uv sync --all-extras --locked
 
 test:
-	uv sync --all-extras --reinstall-package summonpot
+	uv sync --all-extras --locked --reinstall-package summonpot
 	uv run pytest tests/ -v
 
 lint:
@@ -18,7 +18,7 @@ format:
 	uv run ruff check --fix src/ tests/ examples/ scripts/
 	uv run ruff format src/ tests/ examples/ scripts/
 
-check: lint typecheck test
+check: install lint typecheck test
 
 changelog-draft:
 	uv run towncrier build --draft --version $$(uv version --short)

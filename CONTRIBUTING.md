@@ -24,7 +24,7 @@ contributors do not solve the same problem.
 ```bash
 git clone https://github.com/tugrulguner/summonpot.git
 cd summonpot
-uv sync --all-extras
+uv sync --all-extras --locked
 uvx --with 'virtualenv>=21.14.9' pre-commit install
 make check
 ```

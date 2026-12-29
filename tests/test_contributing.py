@@ -9,6 +9,8 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+MAKEFILE = ROOT / "Makefile"
+CI_WORKFLOW = ROOT / ".github" / "workflows" / "ci.yml"
 AGENT_GUIDE = ROOT / "AGENTS.md"
 PR_REVIEW_SKILL = ROOT / ".claude" / "skills" / "pr-review" / "SKILL.md"
 CONTRIBUTING = ROOT / "CONTRIBUTING.md"
@@ -47,6 +49,23 @@ def test_contributor_entry_points_are_actionable() -> None:
     assert "Closes #" in pull_request_template
     assert "make check" in pull_request_template
     assert "make build" in pull_request_template
+
+
+def test_local_setup_and_ci_require_an_up_to_date_lockfile() -> None:
+    locked_sync = "uv sync --all-extras --locked"
+    makefile = _text(MAKEFILE)
+    assert f"install:\n\t{locked_sync}\n" in makefile
+    assert f"test:\n\t{locked_sync} --reinstall-package summonpot\n" in makefile
+    # An earlier uv run could silently update the lockfile before test checks it.
+    assert re.search(r"^check: +install\b", makefile, re.MULTILINE)
+
+    setup = _text(CONTRIBUTING).split("## Development setup", 1)[1].split("## ", 1)[0]
+    assert re.findall(r"^uv sync .*", setup, re.MULTILINE) == [locked_sync]
+
+    jobs = yaml.safe_load(_text(CI_WORKFLOW))["jobs"]
+    for job in ("lint", "typecheck", "test"):
+        commands = [step.get("run", "") for step in jobs[job]["steps"]]
+        assert [cmd for cmd in commands if cmd.startswith("uv sync ")] == [locked_sync]
 
 
 def test_issue_forms_define_the_shared_contribution_contract() -> None:
