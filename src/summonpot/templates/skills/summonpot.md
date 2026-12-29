@@ -59,6 +59,12 @@ Version 0.17.0 admits a single bounded required repeated stage among fully resol
 
 From version 0.17.0, a fully resolved required `Exactly(1)` operation can read `FromResult(stage, "field", invocation="final")` and return `list[Candidate]` for one downstream `AgentChoice(from_result=projection)`. Only the closed invocation feeds the projection; earlier results do not authorize candidates. The stage and suffix share one request budget and deadline. A singleton needs no additional model call. Do not mix this suffix choice with a producer-backed prefix choice or bind a choice directly to the repeated operation.
 
+## Unreleased: choices across ordered repeat stages
+
+With two or more bounded stages in a unique dependency order, a single-call operation can choose a supplier from `AgentChoice(from_result=catalog)` before the first stage. After a stage closes, another single-call operation can use `AgentChoice(from_result=rates, final_field="services")` to select delivery from its last validated quote. Only that list supplies candidates, not earlier quotes or the whole result.
+
+Use at most one prefix choice and one direct list choice per repeated producer. A singleton needs no selection call. An unavailable domain stops execution before its consumer. All stages and choices share one request budget and deadline. Keep data bindings between operations: `after` alone cannot supply candidates. This does not extend branched plans or change single-stage rules.
+
 <span id="multiple-bounded-stages-unreleased"></span>
 
 ## Version 0.21.0: multiple bounded stages

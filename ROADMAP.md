@@ -309,6 +309,8 @@ Version 0.20.0 adds [deterministic helpers around two bounded stages](examples/3
 
 Version 0.21.0 removes the two-stage limit. [Example 31](examples/31_multiple_repeat_stages/README.md) checks inventory, delivery and payment options under one request budget and deadline. Each stage still needs finite call bounds.
 
+Unreleased: [Example 32](examples/32_multi_stage_choices/README.md) combines a supplier choice before the first stage with a service choice from its final quote before a second stage. This requires a unique dependency order.
+
 The remaining work in milestone 3 goes beyond these bounded contracts:
 
 - Broader feedback workflows, repeated consumers, arbitrary receipt-fed rounds and richer inspect/correct/verify graphs remain outside the checkpoint slice.
