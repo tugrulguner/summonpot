@@ -159,6 +159,12 @@ previous supported behavior. Prefix effects may precede lazy provider-configurat
 there is no rollback, effect replay, durable cross-request resume, repeated-call support,
 general graph compiler or public selector. Historical release sections are unchanged.
 
+## Unreleased: filter a final list before choosing
+
+In a uniquely ordered endpoint with multiple bounded stages, use a required `Exactly(1)` Python operation to enforce eligibility. Bind its input with `FromResult(rates, "services", invocation="final")` and pass its validated list to `AgentChoice(from_result=eligible)`. For example, remove services above the request's price cap before asking which one to use.
+
+The filter must not take an `AgentChoice` or read final results from two different stages. Use one choice per stage, either filtered or direct. A single eligible item skips selection; an empty list stops the request before the consumer runs. The request budget and deadline still apply.
+
 <span id="unreleased-choices-across-ordered-repeat-stages"></span>
 
 ## Version 0.22.0: choices across ordered repeat stages

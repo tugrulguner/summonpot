@@ -59,6 +59,12 @@ Version 0.17.0 admits a single bounded required repeated stage among fully resol
 
 From version 0.17.0, a fully resolved required `Exactly(1)` operation can read `FromResult(stage, "field", invocation="final")` and return `list[Candidate]` for one downstream `AgentChoice(from_result=projection)`. Only the closed invocation feeds the projection; earlier results do not authorize candidates. The stage and suffix share one request budget and deadline. A singleton needs no additional model call. Do not mix this suffix choice with a producer-backed prefix choice or bind a choice directly to the repeated operation.
 
+## Unreleased: filter a final list before choosing
+
+In a uniquely ordered endpoint with multiple bounded stages, use a required `Exactly(1)` Python operation to enforce eligibility. Bind its input with `FromResult(rates, "services", invocation="final")` and pass its validated list to `AgentChoice(from_result=eligible)`. For example, remove services above the request's price cap before asking which one to use.
+
+The filter must not take an `AgentChoice` or read final results from two different stages. Use one choice per stage, either filtered or direct. A single eligible item skips selection; an empty list stops the request before the consumer runs. The request budget and deadline still apply.
+
 <span id="unreleased-choices-across-ordered-repeat-stages"></span>
 
 ## Version 0.22.0: choices across ordered repeat stages

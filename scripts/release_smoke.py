@@ -233,6 +233,12 @@ CASES = (
         },
     ),
     ExampleCase(
+        "33_filtered_stage_choices/app.py",
+        "POST",
+        "/capped-delivery-estimate",
+        {"units": 5, "max_cents": 600},
+    ),
+    ExampleCase(
         "32_multi_stage_choices/app.py",
         "POST",
         "/delivery-estimate",
@@ -459,11 +465,13 @@ def choose(messages,info):
     assert len(info.output_tools)==1
     prompts=[p.content for m in messages if isinstance(m,ModelRequest) for p in m.parts if isinstance(p,UserPromptPart) and isinstance(p.content,str)]
     properties=set(info.output_tools[0].parameters_json_schema['properties'])
-    if {source.parent.name == "32_multi_stage_choices"!r}:
+    if {source.parent.name in ("32_multi_stage_choices", "33_filtered_stage_choices")!r}:
         if properties == {{'decision_slot_0'}}:
             domain=json.loads(prompts[0].splitlines()[-1])['decision_slot_0']
             target={{'supplier':'bulk','service':'van'}}[domain['argument']]
             tokens={{item['value']['name']:item['token'] for item in domain['candidates']}}
+            if {source.parent.name == "33_filtered_stage_choices"!r} and domain['argument']=='service':
+                assert set(tokens)=={{'pickup','van'}}
             payload={{'decision_slot_0':tokens[target]}}
         else:
             prompt=json.loads(prompts[0])
@@ -686,6 +694,7 @@ def _verify_case(
         "30_repeat_stage_helpers/app.py",
         "31_multiple_repeat_stages/app.py",
         "32_multi_stage_choices/app.py",
+        "33_filtered_stage_choices/app.py",
     }:
         served_source = _bounded_audit_smoke_wrapper(source, workdir)
     elif case.source == "05_bounded_runtime.py" or (
@@ -818,7 +827,10 @@ def _verify_case(
             }
         if case.source == "28_independent_repeat_stages/app.py":
             assert response_body == {"can_fulfill": True, "total_cents": 4500}
-        if case.source == "32_multi_stage_choices/app.py":
+        if case.source in {
+            "32_multi_stage_choices/app.py",
+            "33_filtered_stage_choices/app.py",
+        }:
             assert response_body == {
                 "service": "van",
                 "day": "Wednesday",

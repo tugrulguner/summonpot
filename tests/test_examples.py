@@ -57,6 +57,7 @@ EXAMPLES = [
     ("30_repeat_stage_helpers/app.py", "/eligible-shipping-quote", "post"),
     ("31_multiple_repeat_stages/app.py", "/checkout-quote", "post"),
     ("32_multi_stage_choices/app.py", "/delivery-estimate", "post"),
+    ("33_filtered_stage_choices/app.py", "/capped-delivery-estimate", "post"),
 ]
 
 

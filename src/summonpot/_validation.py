@@ -483,15 +483,12 @@ def _repeated_stage_indices(
     final_sources: set[int] = set()
     ordering_only_consumers: set[int] = set()
     decision_stages: set[int] = set()
-    repeated_index = repeated[0]
     identities = {id(tool.contract): index for index, tool in enumerate(tools)}
     if len(identities) != len(tools):
         return None
     predecessors: list[set[int]] = [set() for _ in tools]
     successors: list[set[int]] = [set() for _ in tools]
     saw_request = False
-    prefix_choices = 0
-    closed_choices = 0
     selected_stages: set[int] = set()
     prefix_consumer = None
     for index, tool in enumerate(tools):
@@ -537,43 +534,41 @@ def _repeated_stage_indices(
                         source.item_type is not None and source.item_type is not item
                     ):
                         return None
+                    producer = identities.get(id(source.from_result))
+                    if producer is None:
+                        return None
+                    result_inputs.add(producer)
                     if source.final_field is not None:
-                        producer = identities.get(id(source.from_result))
-                        if (
-                            not allow_closed_choice
-                            or producer is None
-                            or producer not in repeated
-                            or producer in selected_stages
+                        if producer not in repeated:
+                            return None
+                        stage = producer
+                        final_sources.add(stage)
+                    else:
+                        if producer in repeated:
+                            return None
+                        # A deterministic filter and a direct list selection spend
+                        # the same choice allowance on the original stage.
+                        bindings = (source.from_result.bind or {}).values()
+                        stages = {
+                            identities.get(id(binding.operation))
+                            for binding in bindings
+                            if type(binding) is FromResult
+                            and binding.invocation == "final"
+                        }
+                        if stages and (
+                            len(stages) != 1
+                            or any(type(b) is AgentChoice for b in bindings)
                         ):
                             return None
-                        selected_stages.add(producer)
-                        result_inputs.add(producer)
-                        closed_choices += 1
-                        final_sources.add(producer)
-                    elif multiple:
+                        stage = next(iter(stages), None)
+                    if stage is None:
                         if prefix_consumer is not None:
                             return None
-                        producer = identities.get(id(source.from_result))
-                        if producer is None or producer in repeated:
-                            return None
-                        result_inputs.add(producer)
-                        prefix_choices += 1
                         prefix_consumer = index
-                    elif any(
-                        type(binding) is FromResult
-                        and binding.operation is tools[repeated_index].contract
-                        and binding.invocation == "final"
-                        for binding in (source.from_result.bind or {}).values()
-                    ):
-                        if not allow_closed_choice or any(
-                            type(binding) is AgentChoice
-                            for binding in (source.from_result.bind or {}).values()
-                        ):
-                            return None
-                        closed_choices += 1
                     else:
-                        prefix_choices += 1
-                        prefix_consumer = index
+                        if not allow_closed_choice or stage in selected_stages:
+                            return None
+                        selected_stages.add(stage)
                     references.append(source.from_result)
                 else:
                     return None
@@ -604,7 +599,7 @@ def _repeated_stage_indices(
         not saw_request
         or final_sources != set(repeated)
         or decision_stages != set(repeated)
-        or (not multiple and prefix_choices + closed_choices > 1)
+        or (not multiple and prefix_consumer is not None and selected_stages)
     ):
         return None
     schedule = _dependency_order(predecessors, successors)
@@ -612,7 +607,9 @@ def _repeated_stage_indices(
         return None
     order, branched = schedule
     if branched and (
-        not allow_branches or prefix_choices or (multiple and closed_choices)
+        not allow_branches
+        or prefix_consumer is not None
+        or (multiple and selected_stages)
     ):
         return None
     if prefix_consumer is not None and any(
