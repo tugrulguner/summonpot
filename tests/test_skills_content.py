@@ -13,6 +13,17 @@ import pytest
 from summonpot.skills.content import SKILL_DESCRIPTION, SKILL_NAME, skill_body
 
 
+def test_skill_limits_filtered_stage_choices():
+    section = (
+        skill_body()
+        .split("filter a final list before choosing", 1)[1]
+        .split("\n## ", 1)[0]
+    )
+    assert 'FromResult(rates, "services", invocation="final")' in section
+    assert "AgentChoice(from_result=eligible)" in section
+    assert "one choice per stage, either filtered or direct" in section
+
+
 def test_skill_limits_choices_across_repeat_stages():
     section = (
         skill_body()

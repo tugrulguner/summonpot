@@ -18,6 +18,12 @@ Version 0.15.0 supports a narrow, fully resolved required `Exactly(1)` acyclic g
 
 Version 0.16.0 extends the required single-start graph to one or more producer-backed choices. The compiled order still drives every operation start; only ambiguous arguments on the current consumer reach the selector. The selector has no business-function tools, and the terminal operation still owns the response. See the [operation reference](/reference/operations/) for limits and admission requirements.
 
+## Unreleased: filter a final list before choosing
+
+In a uniquely ordered endpoint with multiple bounded stages, use a required `Exactly(1)` Python operation to enforce eligibility. Bind its input with `FromResult(rates, "services", invocation="final")` and pass its validated list to `AgentChoice(from_result=eligible)`. For example, remove services above the request's price cap before asking which one to use.
+
+The filter must not take an `AgentChoice` or read final results from two different stages. Use one choice per stage, either filtered or direct. A single eligible item skips selection; an empty list stops the request before the consumer runs. The request budget and deadline still apply.
+
 <span id="unreleased-choices-across-ordered-repeat-stages"></span>
 
 ## Version 0.22.0: choices across ordered repeat stages
