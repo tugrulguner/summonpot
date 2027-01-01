@@ -822,7 +822,7 @@ The [`examples/`](examples/) directory grows from one endpoint to a multi-file s
 | 30 | [`30_repeat_stage_helpers/`](examples/30_repeat_stage_helpers/) | Apply a stock buffer once between two bounded checks (version 0.20.0 and later) |
 | 31 | [`31_multiple_repeat_stages/`](examples/31_multiple_repeat_stages/) | Quote a checkout across inventory, delivery and payment checks (version 0.21.0 and later) |
 | 32 | [`32_multi_stage_choices/`](examples/32_multi_stage_choices/) | Choose a supplier, try rates, select delivery and check windows (version 0.22.0 and later) |
-| 33 | [`33_filtered_stage_choices/`](examples/33_filtered_stage_choices/) | Filter delivery services by price before the agent chooses (unreleased) |
+| 33 | [`33_filtered_stage_choices/`](examples/33_filtered_stage_choices/) | Filter delivery services by price before the agent chooses (version 0.23.0 and later) |
 
 The [examples guide](examples/README.md) explains capability progression and release boundaries.
 

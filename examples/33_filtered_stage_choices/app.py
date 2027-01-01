@@ -1,4 +1,4 @@
-"""Enforce a delivery price cap in Python before service selection."""
+"""Enforce a delivery price cap in Python before service selection (Summonpot 0.23.0 or later)."""
 
 from typing import Literal
 

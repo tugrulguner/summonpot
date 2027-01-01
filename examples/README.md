@@ -405,7 +405,7 @@ A real integer quote calculation keeps the immutable discount default applicatio
 
 [Example 32](32_multi_stage_choices/README.md) selects a supplier before trying rates, then chooses a service from the final quote before checking delivery windows.
 
-### 33. Filter delivery services by price (unreleased)
+### 33. Filter delivery services by price (version 0.23.0 and later)
 
 [Example 33](33_filtered_stage_choices/README.md) applies a price cap to the final quote before service selection.
 
