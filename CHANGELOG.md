@@ -10,6 +10,17 @@ release assembles them here — run `make changelog-draft` to preview them.
 
 <!-- towncrier release notes start -->
 
+## [0.23.0] - 2027-01-01
+
+### Added
+
+- Allow a required Python operation to filter a closed stage’s final result before an agent chooses among eligible candidates in a uniquely ordered multi-stage endpoint.
+
+### Fixed
+
+- Report an outdated `uv.lock` without rewriting it during `make install`, `make test`, or `make check`. ([#94](https://github.com/tugrulguner/summonpot/issues/94))
+
+
 ## [0.22.0] - 2026-12-29
 
 ### Added

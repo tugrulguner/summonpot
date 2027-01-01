@@ -1,6 +1,6 @@
 # Filter delivery services by price
 
-Requires this source checkout (unreleased). From the repository root with a configured model:
+Requires Summonpot 0.23.0 or later. From the repository root with a configured model:
 
 ```sh
 uv run --locked --all-extras python examples/33_filtered_stage_choices/app.py

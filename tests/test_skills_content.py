@@ -16,7 +16,7 @@ from summonpot.skills.content import SKILL_DESCRIPTION, SKILL_NAME, skill_body
 def test_skill_limits_filtered_stage_choices():
     section = (
         skill_body()
-        .split("filter a final list before choosing", 1)[1]
+        .split("## Version 0.23.0: filter a final list before choosing", 1)[1]
         .split("\n## ", 1)[0]
     )
     assert 'FromResult(rates, "services", invocation="final")' in section
