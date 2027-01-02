@@ -541,34 +541,32 @@ def _repeated_stage_indices(
                     if source.final_field is not None:
                         if producer not in repeated:
                             return None
-                        stage = producer
-                        final_sources.add(stage)
+                        stages = {producer}
+                        final_sources.add(producer)
                     else:
                         if producer in repeated:
                             return None
-                        # A deterministic filter and a direct list selection spend
-                        # the same choice allowance on the original stage.
+                        # A filtered choice spends the allowance of every final input.
                         bindings = (source.from_result.bind or {}).values()
                         stages = {
-                            identities.get(id(binding.operation))
+                            identities.get(id(binding.operation), -1)
                             for binding in bindings
                             if type(binding) is FromResult
                             and binding.invocation == "final"
                         }
                         if stages and (
-                            len(stages) != 1
+                            not stages.issubset(repeated)
                             or any(type(b) is AgentChoice for b in bindings)
                         ):
                             return None
-                        stage = next(iter(stages), None)
-                    if stage is None:
+                    if not stages:
                         if prefix_consumer is not None:
                             return None
                         prefix_consumer = index
                     else:
-                        if not allow_closed_choice or stage in selected_stages:
+                        if not allow_closed_choice or stages & selected_stages:
                             return None
-                        selected_stages.add(stage)
+                        selected_stages.update(stages)
                     references.append(source.from_result)
                 else:
                     return None
