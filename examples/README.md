@@ -409,6 +409,10 @@ A real integer quote calculation keeps the immutable discount default applicatio
 
 [Example 33](33_filtered_stage_choices/README.md) applies a price cap to the final quote before service selection.
 
+### 34. Check both price and capacity (unreleased)
+
+[Example 34](34_multi_source_eligibility/README.md) excludes express even when it fits the budget because it cannot carry the order.
+
 ## What is intentionally not shown as shipped
 
 The examples do not claim these planned features exist:

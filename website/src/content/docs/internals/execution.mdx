@@ -24,7 +24,13 @@ Version 0.16.0 extends the required single-start graph to one or more producer-b
 
 In a uniquely ordered endpoint with multiple bounded stages, use a required `Exactly(1)` Python operation to enforce eligibility. Bind its input with `FromResult(rates, "services", invocation="final")` and pass its validated list to `AgentChoice(from_result=eligible)`. For example, remove services above the request's price cap before asking which one to use.
 
-The filter must not take an `AgentChoice` or read final results from two different stages. Use one choice per stage, either filtered or direct. A single eligible item skips selection; an empty list stops the request before the consumer runs. The request budget and deadline still apply.
+In 0.23.0, the filter must not take an `AgentChoice` or read final results from two different stages. Use one choice per stage, either filtered or direct. A single eligible item skips selection; an empty list stops the request before the consumer runs. The request budget and deadline still apply.
+
+## Unreleased: combine final results before choosing
+
+A delivery service may fit the budget but lack room for the order. In an endpoint with a unique dependency order, bind `FromResult(rates, "services", invocation="final")` and `FromResult(capacity, "available", invocation="final")` to one required `Exactly(1)` Python operation. Return the services that meet both conditions. Only that validated list supplies `AgentChoice(from_result=eligible)`.
+
+The filter must not take an `AgentChoice`. The selection counts as the one choice for every contributing stage. A second direct or filtered choice from any of them fails registration. A failed final attempt cannot supply an older result. One eligible service skips selection; none returns HTTP 409 before the consumer runs. Earlier stages still share the request budget and deadline.
 
 <span id="unreleased-choices-across-ordered-repeat-stages"></span>
 

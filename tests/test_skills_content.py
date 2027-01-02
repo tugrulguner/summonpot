@@ -13,6 +13,17 @@ import pytest
 from summonpot.skills.content import SKILL_DESCRIPTION, SKILL_NAME, skill_body
 
 
+def test_skill_limits_multi_source_choices():
+    section = (
+        skill_body()
+        .split("## Unreleased: combine final results", 1)[1]
+        .split("\n## ", 1)[0]
+    )
+    assert 'FromResult(capacity, "available", invocation="final")' in section
+    assert "counts as the one choice for every contributing stage" in section
+    assert "must not take an `AgentChoice`" in section
+
+
 def test_skill_limits_filtered_stage_choices():
     section = (
         skill_body()

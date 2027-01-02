@@ -313,6 +313,8 @@ Version 0.22.0: [Example 32](examples/32_multi_stage_choices/README.md) combines
 
 Version 0.23.0: [Example 33](examples/33_filtered_stage_choices/README.md) applies a price cap in Python before the service choice. The filter uses the final quote and does not grant another choice from that stage.
 
+Unreleased: [Example 34](examples/34_multi_source_eligibility/README.md) combines the final quote and depot capacity in a required Python filter. One selection uses the choice allowance of both stages.
+
 The remaining work in milestone 3 goes beyond these bounded contracts:
 
 - Broader feedback workflows, repeated consumers, arbitrary receipt-fed rounds and richer inspect/correct/verify graphs remain outside the checkpoint slice.

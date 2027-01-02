@@ -171,7 +171,7 @@ def test_cannot_select_twice_from_one_stage(mode):
 @pytest.mark.parametrize(
     "mode", ["valid", "two_sources", "ordering_only", "agent_filter"]
 )
-def test_policy_requires_one_final_source_and_deterministic_inputs(mode):
+def test_policy_requires_ordered_final_sources_and_deterministic_inputs(mode):
     def first(units: int, step: Literal["a", "b"]) -> Quote:
         raise AssertionError
 
@@ -208,7 +208,11 @@ def test_policy_requires_one_final_source_and_deterministic_inputs(mode):
         if mode == "agent_filter"
         else "cannot enforce the declared call bound"
     )
-    with nullcontext() if mode == "valid" else pytest.raises(TypeError, match=error):
+    with (
+        nullcontext()
+        if mode in ("valid", "two_sources")
+        else pytest.raises(TypeError, match=error)
+    ):
 
         @app("/policy")
         def endpoint(

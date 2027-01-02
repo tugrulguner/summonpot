@@ -233,6 +233,12 @@ CASES = (
         },
     ),
     ExampleCase(
+        "34_multi_source_eligibility/app.py",
+        "POST",
+        "/available-delivery",
+        {"units": 5, "max_cents": 900},
+    ),
+    ExampleCase(
         "33_filtered_stage_choices/app.py",
         "POST",
         "/capped-delivery-estimate",
@@ -465,17 +471,17 @@ def choose(messages,info):
     assert len(info.output_tools)==1
     prompts=[p.content for m in messages if isinstance(m,ModelRequest) for p in m.parts if isinstance(p,UserPromptPart) and isinstance(p.content,str)]
     properties=set(info.output_tools[0].parameters_json_schema['properties'])
-    if {source.parent.name in ("32_multi_stage_choices", "33_filtered_stage_choices")!r}:
+    if {source.parent.name in ("32_multi_stage_choices", "33_filtered_stage_choices", "34_multi_source_eligibility")!r}:
         if properties == {{'decision_slot_0'}}:
             domain=json.loads(prompts[0].splitlines()[-1])['decision_slot_0']
             target={{'supplier':'bulk','service':'van'}}[domain['argument']]
             tokens={{item['value']['name']:item['token'] for item in domain['candidates']}}
-            if {source.parent.name == "33_filtered_stage_choices"!r} and domain['argument']=='service':
+            if {source.parent.name in ("33_filtered_stage_choices", "34_multi_source_eligibility")!r} and domain['argument']=='service':
                 assert set(tokens)=={{'pickup','van'}}
             payload={{'decision_slot_0':tokens[target]}}
         else:
             prompt=json.loads(prompts[0])
-            actions={{'quote':('standard','discount'),'availability':('late','early')}}
+            actions={{'quote':('standard','discount'),'availability':('late','early'),'check_capacity':('nearby','regional')}}
             payload={{'decision':'invoke','argument_0':actions[prompt['operation']][prompt['starts']]}}
     elif {source.parent.name in ("28_independent_repeat_stages", "29_dependent_repeat_stages", "30_repeat_stage_helpers", "31_multiple_repeat_stages")!r}:
         prompt=json.loads(prompts[0])
@@ -695,6 +701,7 @@ def _verify_case(
         "31_multiple_repeat_stages/app.py",
         "32_multi_stage_choices/app.py",
         "33_filtered_stage_choices/app.py",
+        "34_multi_source_eligibility/app.py",
     }:
         served_source = _bounded_audit_smoke_wrapper(source, workdir)
     elif case.source == "05_bounded_runtime.py" or (
@@ -836,6 +843,8 @@ def _verify_case(
                 "day": "Wednesday",
                 "total_cents": 600,
             }
+        if case.source == "34_multi_source_eligibility/app.py":
+            assert response_body == {"service": "van", "total_cents": 600}
         if case.source == "31_multiple_repeat_stages/app.py":
             assert response_body == {
                 "units": 8,
